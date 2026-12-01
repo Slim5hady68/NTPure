@@ -68,7 +68,7 @@ body.panel-mode .shortcut-management button{margin-top:5px}
 body.panel-mode .backup button{display:inline-flex;width:calc(50% - 5px);margin-right:6px}
 body.panel-mode .backup button+button{margin-right:0}
 body.panel-mode footer{padding-top:5px}
-</style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=230preview" defer></script><script src="settings-ui.js?v=230preview" defer></script><script src="wallpaper.js?v=230preview" defer></script></head><body>
+.appearance-range{width:100%;accent-color:var(--accent);margin:6px 0 10px}.colour-row{margin:10px 0;font-size:15px}.colour-row input{width:48px;height:34px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:3px}.wallpaper-dim-label{font-size:14px;margin-top:12px}#adjust-wallpaper{margin:8px 0}.clock-options{padding-top:4px!important}</style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=230preview2" defer></script><script src="settings-ui.js?v=230preview2" defer></script><script src="wallpaper.js?v=230preview2" defer></script></head><body>
   
   <header>
     <div class="brand-mark">A</div>
@@ -78,7 +78,7 @@ body.panel-mode footer{padding-top:5px}
     <div><strong>Clock and date</strong><small>Show on your New Tab page</small></div>
     <label class="switch"><input id="show-clock" type="checkbox"><span></span></label>
   </section>
-  <section class="display-options">
+  <section class="clock-options"><div class="wallpaper-dim-label"><label for="clockSize">Clock size</label><output id="clockSize-out"></output></div><input class="appearance-range" id="clockSize" type="range" min="24" max="80" value="48"><div class="setting-row colour-row"><label for="clockColor">Clock colour</label><input id="clockColor" type="color" value="#ffffff"></div></section><section class="display-options">
     <h2>Shortcut appearance</h2>
     <details class="grid-layout-details" id="grid-layout-details">
       <summary><span class="grid-heading"><b>Shortcut Grid Layout</b><small>Rows, columns &amp; position</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -97,7 +97,7 @@ body.panel-mode footer{padding-top:5px}
     <div class="grid-position-title"><label for="grid-position">Vertical position</label><output id="grid-position-value">Bottom</output></div>
     <input id="grid-position" type="range" min="25" max="80" step="1" value="80">
     <div class="grid-position-ends"><span>Higher</span><span>Bottom</span></div>
-    <small class="grid-layout-hint">Fewer rows hide extra shortcuts without deleting them.</small></div>
+    <div class="wallpaper-dim-label"><label for="pageCount">Shortcut pages</label><output id="pageCount-out"></output></div><input class="appearance-range" id="pageCount" type="range" min="1" max="5" value="1"><div class="wallpaper-dim-label"><label for="gapX">Horizontal spacing</label><output id="gapX-out"></output></div><input class="appearance-range" id="gapX" type="range" min="0" max="20" value="4"><div class="wallpaper-dim-label"><label for="gapY">Vertical spacing</label><output id="gapY-out"></output></div><input class="appearance-range" id="gapY" type="range" min="0" max="40" value="18"><small class="grid-layout-hint">Fewer rows hide extra shortcuts without deleting them.</small></div>
     </details>
     <label for="icon-style">Icon style</label>
     <div class="dropdown-shell"><select id="icon-style"><option value="floating">Floating icons</option><option value="tiles">Uniform rounded tiles</option><option value="glass">Smoked Glass</option></select><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></div>
@@ -112,13 +112,13 @@ body.panel-mode footer{padding-top:5px}
       <button type="button" id="remove-wallpaper" class="secondary">AMOLED black</button>
     </div>
 
-    <div id="wallpaper-controls" hidden>
+    <div class="setting-row colour-row"><label for="backgroundColor">Background colour</label><input id="backgroundColor" type="color" value="#000000"></div><div id="wallpaper-controls" hidden><button type="button" id="adjust-wallpaper" class="secondary">Adjust wallpaper</button>
       <div class="wallpaper-dim-label"><label for="wallpaper-darkness">Wallpaper darkness</label><output id="wallpaper-percent">35%</output></div>
       <input id="wallpaper-darkness" type="range" min="0" max="90" step="5" value="35">
     </div>
     <p id="wallpaper-status" role="status" aria-live="polite"></p>
   </section>
-  <section><details><summary>Advanced appearance &amp; pages</summary><label for="pageCount">Shortcut pages <output id="pageCount-out"></output></label><input id="pageCount" type="range" min="1" max="5" value="1"><label for="gapX">Horizontal spacing <output id="gapX-out"></output></label><input id="gapX" type="range" min="0" max="20" value="4"><label for="gapY">Vertical spacing <output id="gapY-out"></output></label><input id="gapY" type="range" min="0" max="40" value="18"><label for="clockSize">Clock size <output id="clockSize-out"></output></label><input id="clockSize" type="range" min="24" max="80" value="48"><label for="wallZoom">Wallpaper zoom <output id="wallZoom-out"></output></label><input id="wallZoom" type="range" min="100" max="200" value="100"><label for="wallX">Wallpaper horizontal position <output id="wallX-out"></output></label><input id="wallX" type="range" min="0" max="100" value="50"><label for="wallY">Wallpaper vertical position <output id="wallY-out"></output></label><input id="wallY" type="range" min="0" max="100" value="50"><label for="backgroundColor">Background colour</label><input id="backgroundColor" type="color" value="#000000"><label for="clockColor">Clock colour</label><input id="clockColor" type="color" value="#ffffff"></details></section><section class="shortcut-management">
+  <section class="shortcut-management">
     <h2>Manage shortcuts</h2>
     <p>Choose Edit shortcuts, then tap an icon to change its name, website, or custom image. Tap Done when finished.</p>
     <button type="button" id="edit-shortcuts" class="secondary">Edit shortcuts</button>

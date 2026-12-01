@@ -169,6 +169,8 @@ document.getElementById('edit-shortcuts').addEventListener('click', () => {
   }
 });
 
-function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "wallZoom", "wallX", "wallY", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}}
+function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}}
 syncAdvanced();
-for(const key of ["pageCount", "gapX", "gapY", "clockSize", "wallZoom", "wallX", "wallY", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value);});}
+for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value);});}
+
+document.getElementById("adjust-wallpaper").onclick=()=>{if(parent!==window)parent.postMessage({type:"ntpure-adjust-wallpaper"},location.origin);else setStatus("Open settings from your New Tab page to adjust wallpaper.");};

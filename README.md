@@ -109,6 +109,6 @@ Wallpapers are stored locally in your browser and included in exported JSON back
 
 ## 2.3 preview
 - Up to five shortcut pages (swipe or tap page dots). Each page retains its own 18 slots; reducing rows or pages hides rather than deletes shortcuts.
-- Advanced appearance: spacing, background colour, clock size and colour, wallpaper zoom and position.
+- Spacing and pages are in Shortcut Grid Layout; clock and background controls are in their respective sections. Adjust wallpaper opens a live pinch-to-zoom and drag preview with Save, Reset and Cancel.
 - Backups include all pages; older backups can be imported. Export a backup before upgrading.
 - Preview build: device testing required.

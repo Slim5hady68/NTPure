@@ -524,3 +524,5 @@ main{touch-action:pan-y}
 #page-dots button{width:24px;height:28px;border:0;background:transparent;padding:8px;cursor:pointer}
 #page-dots button:after{content:"";display:block;width:7px;height:7px;border-radius:50%;background:#777}
 #page-dots button[aria-current=true]:after{background:#eee}
+
+#wall-adjust{position:fixed;inset:0;z-index:10000;touch-action:none;user-select:none;overscroll-behavior:none}#wall-adjust[hidden]{display:none!important}.wall-adjust-tools{position:absolute;top:12px;left:12px;right:12px;background:#131c23ed;color:#e9f3f8;border:1px solid #3b515e;border-radius:12px;padding:12px;text-align:center;font:14px Arial,sans-serif}.wall-adjust-tools div{display:flex;gap:8px;margin-top:10px}.wall-adjust-tools button{flex:1;padding:10px;background:#19242c;color:#e9f3f8;border:1px solid #3b515e;border-radius:8px;font:inherit}.wall-adjust-tools #wall-save{background:#64dfff;color:#001018}#wall-adjust-error{display:block;color:#ff8989}
