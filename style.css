@@ -540,3 +540,10 @@ main{touch-action:pan-y}
 .folder-panel input,.folder-panel select {display:block;width:100%;margin:5px 0 8px;background:#17191c;color:#eee;border:1px solid #45474c;border-radius:8px;padding:9px;}
 #folder-tools label {display:block;margin-top:12px;color:#bbb;}
 #folder-tools[hidden],#folder-edit[hidden],#create-folder[hidden] {display:none;}
+
+/* Unified add-to-grid selector */
+.add-type {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.add-type button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;background:#171717;color:#bbb;border:1px solid #393939;border-radius:12px;font:inherit;font-size:13px;}
+.add-type button[aria-pressed="true"] {background:#192629;border-color:#67dce8;color:#67dce8;}
+.add-type svg {width:24px;height:24px;}
+.add-type[hidden],#shortcut-form[hidden],#folder-create-form[hidden] {display:none!important;}

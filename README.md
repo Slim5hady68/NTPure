@@ -115,3 +115,6 @@ Wallpapers are stored locally in your browser and included in exported JSON back
 
 ### Preview 4
 Icon size slider (30–90 px, limited by grid width). Create folders from an empty shortcut slot; use Manage folder to add or move shortcuts. Folders support up to 24 shortcuts and are included in backups.
+
+### Preview 5
+Choose Shortcut or Folder at the top of the empty-slot editor. Folder creation only requires a name; use Manage folder to populate it.

@@ -168,9 +168,10 @@ function openModal(index = null) {
 
   const site = index === null ? null : sites[index];
   if(site?.type==="folder"){openFolder(index,true);return;}
-  document.getElementById("create-folder").hidden=!!site;
+  document.getElementById("add-type").hidden=!!site || index===null;
+  selectAddType(false);
 
-  title.textContent = site ? "Edit shortcut" : "Add shortcut";
+  title.textContent = site ? "Edit shortcut" : index===null ? "Add shortcut" : "Add to grid";
   nameInput.value = site ? site.name : "";
   urlInput.value = site ? site.url : "";
 
@@ -184,10 +185,22 @@ function openModal(index = null) {
   updateIconEditor();
   modal.hidden = false;
 
-  setTimeout(() => nameInput.focus(), 50);
+  if(site || index===null) setTimeout(() => nameInput.focus(), 50);
 }
 
+function selectAddType(folder) {
+  form.hidden=folder;
+  document.getElementById('folder-create-form').hidden=!folder;
+  document.getElementById('type-shortcut').setAttribute('aria-pressed',String(!folder));
+  document.getElementById('type-folder').setAttribute('aria-pressed',String(folder));
+  document.getElementById('folder-create-error').textContent='';
+}
+document.getElementById('type-shortcut').onclick=()=>selectAddType(false);
+document.getElementById('type-folder').onclick=()=>selectAddType(true);
+document.getElementById('folder-create-cancel').onclick=()=>closeModal();
 function closeModal() {
+  document.getElementById('folder-create-form').reset();
+  selectAddType(false);
   modal.hidden = true;
   form.reset();
   error.textContent = "";
@@ -704,7 +717,7 @@ function initFolders(){
  function commit(){try{saveSites();render();return true;}catch(e){$('folder-status').textContent='Storage is full. Changes could not be saved.';loadSites();render();return false;}}
  function refresh(){const f=current();if(!f||f.type!=='folder'){overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').disabled=f.items.length>0;const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>location.assign(item.url);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{const dest=sites.findIndex((x,k)=>!x&&k<preferences.gridColumns*preferences.gridRows);if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}sites[dest]=f.items.splice(j,1)[0];commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
  window.openFolder=(i,edit)=>{index=i;managing=edit;overlay.hidden=false;$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
- $('create-folder').onclick=()=>{const i=editingIndex;if(i===null||sites[i])return;sites[i]={type:'folder',name:'New folder',items:[]};if(commit()){closeModal();window.openFolder(i,true);}};
+ $('folder-create-form').onsubmit=e=>{e.preventDefault();const i=editingIndex,name=$('new-folder-name').value.trim();if(i===null||sites[i])return;if(!name){$('folder-create-error').textContent='Enter a folder name.';return;}sites[i]={type:'folder',name,items:[]};if(commit()){closeModal();window.openFolder(i,false);}else $('folder-create-error').textContent='Unable to save folder.';};
  $('folder-close').onclick=()=>overlay.hidden=true;overlay.onclick=e=>{if(e.target===overlay)overlay.hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.hidden=true;});$('folder-edit').onclick=()=>{managing=true;refresh();};
  $('folder-rename').onclick=()=>{const name=$('folder-name').value.trim();if(name){current().name=name;commit();refresh();}};
  $('folder-move').onclick=()=>{const k=Number($('folder-pick').value),x=sites[k];if(!x||x.type==='folder'||current().items.length>=24)return;current().items.push(x);sites[k]=null;commit();refresh();};
