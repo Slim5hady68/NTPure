@@ -82,6 +82,7 @@ iconUpload.addEventListener("change", async () => {
 });
 
 let sites = Array(TOTAL_SLOTS).fill(null);
+let allSites=Array(90).fill(null), activePage=0;
 let editingIndex = null;
 let draggedIndex = null;
 let editMode = false;
@@ -116,8 +117,8 @@ function loadSites() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
-    if (Array.isArray(saved) && saved.length >= 8 && saved.length <= TOTAL_SLOTS) {
-      sites = saved.map(site => {
+    if (Array.isArray(saved) && saved.length >= 8 && saved.length <= 90) {
+      allSites = saved.map(site => {
         if (!site || typeof site.name !== "string" ||
             typeof site.url !== "string") return null;
 
@@ -130,13 +131,15 @@ function loadSites() {
           return null;
         }
       });
-      sites = sites.concat(Array(TOTAL_SLOTS - sites.length).fill(null));
+      allSites = allSites.concat(Array(90 - allSites.length).fill(null));
+      sites=allSites.slice(activePage*18,activePage*18+18);
     }
   } catch {}
 }
 
 function saveSites() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+  allSites.splice(activePage*18,18,...sites);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(allSites));
 }
 
 function normaliseUrl(value) {
@@ -294,13 +297,14 @@ function makeIcon(site) {
 }
 
 function render() {
+  renderDots();
   // Keep already-loaded icon elements when rebuilding the grid.
   // Moving an existing image node avoids resetting its loading state.
   const previousIcons = new Map();
   for (const oldSlot of shortcuts.children) {
     const oldUrl = oldSlot.dataset.siteUrl;
     const oldIcon = oldSlot.querySelector(".icon");
-    if (oldUrl && oldIcon && !previousIcons.has(oldUrl)) {
+    if (oldUrl && oldIcon && !previousIcons.has(oldUrl + "|" + (oldSlot.dataset.iconKey || ""))) {
       previousIcons.set(oldUrl + "|" + (oldSlot.dataset.iconKey || ""), oldIcon);
     }
   }
@@ -522,15 +526,29 @@ function loadPreferences() {
   preferences.gridBottomPosition = Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition) >= 25 && Number(saved.gridBottomPosition) <= 80 ? Number(saved.gridBottomPosition) : 80;
   preferences.iconSize = ["small","medium","large"].includes(saved.iconSize) ? saved.iconSize : "medium";
   preferences.showLabels = typeof saved.showLabels === "boolean" ? saved.showLabels : true;
+  Object.assign(preferences, {pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(saved.pageCount)))) : 1,
+gapX: Number.isFinite(Number(saved.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(saved.gapX)))) : 4,
+gapY: Number.isFinite(Number(saved.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(saved.gapY)))) : 18,
+clockSize: Number.isFinite(Number(saved.clockSize)) ? Math.max(24,Math.min(80,Math.round(Number(saved.clockSize)))) : 48,
+wallZoom: Number.isFinite(Number(saved.wallZoom)) ? Math.max(100,Math.min(200,Math.round(Number(saved.wallZoom)))) : 100,
+wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Math.round(Number(saved.wallX)))) : 50,
+wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Math.round(Number(saved.wallY)))) : 50,
+backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
+clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"});
+  if(activePage>=preferences.pageCount){activePage=0;sites=allSites.slice(0,18);}
   preferences.iconStyle = ["floating","tiles","glass"].includes(saved.iconStyle) ? saved.iconStyle : "floating";
   applyClockVisibility();
   scheduleClock();
   applyShortcutAppearance();
   applyWallpaper();
   const newLayout = `${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconSize}|${preferences.iconStyle}|${preferences.showLabels}`;
-  if (!shortcuts.children.length || oldLayout !== newLayout) render();
+  render();
 }
 function applyShortcutAppearance() {
+  document.documentElement.style.setProperty("--ntp-bg",preferences.backgroundColor);
+  shortcuts.style.setProperty("--gap-x",preferences.gapX+"px");
+  shortcuts.style.setProperty("--gap-y",preferences.gapY+"px");
+  clockTime.style.fontSize=preferences.clockSize+"px"; clockPanel.style.color=preferences.clockColor; clockTime.style.color=preferences.clockColor; clockDate.style.color=preferences.clockColor;
   shortcuts.style.setProperty("--grid-columns", String(preferences.gridColumns));
   shortcuts.style.setProperty("--grid-lift", String((80 - preferences.gridBottomPosition) * 0.5) + "vh");
   shortcuts.dataset.iconSize = preferences.iconSize;
@@ -596,8 +614,10 @@ function applyWallpaper() {
     shade.id = "ntpure-wallpaper-shade";
     layer.appendChild(shade);
   }
+  photo.style.setProperty("object-position",`${preferences.wallX}% ${preferences.wallY}%`,"important");
+  photo.style.transform=`scale(${preferences.wallZoom/100})`; photo.style.transformOrigin=`${preferences.wallX}% ${preferences.wallY}%`;
   if (source) {
-    if (photo.src !== source) photo.src = source;
+    if (photo.getAttribute("src") !== source) photo.src = source;
     photo.style.display = "block";
     shade.style.display = "block";
     const darkness = Math.min(90, Math.max(0, Number(wallpaper.darkness ?? 35) || 0)) / 100;
@@ -612,6 +632,7 @@ function applyWallpaper() {
 window.applyNtpWallpaper = applyWallpaper;
 window.applyNtpWallpaperDarkness = applyWallpaper;
 window.addEventListener("storage", event => {
+  if(event.key === STORAGE_KEY){loadSites();render();}
   if (event.key === WALLPAPER_KEY) applyWallpaper();
   if (event.key === SETTINGS_KEY) {
     loadPreferences();
@@ -619,6 +640,13 @@ window.addEventListener("storage", event => {
 });
 
 
+function renderDots(){const nav=document.getElementById('page-dots');nav.hidden=preferences.pageCount<=1;nav.replaceChildren();for(let i=0;i<preferences.pageCount;i++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Page '+(i+1));b.setAttribute('aria-current',String(i===activePage));b.onclick=()=>switchPage(i);nav.append(b);}}
+function switchPage(i){if(i<0||i>=preferences.pageCount||i===activePage||!modal.hidden)return;activePage=i;sites=allSites.slice(i*18,i*18+18);render();if(editMode)positionEditModeBar();}
+let swipe=null;let swipeBlock=0;
+document.querySelector('main').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.target.closest('button')&&!editMode)swipe={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};});
+document.querySelector('main').addEventListener('pointerup',e=>{if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(performance.now()-swipe.t<430&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&preferences.pageCount>1){swipeBlock=performance.now()+500;switchPage(activePage+(dx<0?1:-1));}swipe=null;},true);
+document.querySelector('main').addEventListener('pointercancel',()=>swipe=null);
+document.querySelector('main').addEventListener('click',e=>{if(performance.now()<swipeBlock){e.preventDefault();e.stopImmediatePropagation();}},true);
 loadSites();
 loadPreferences();
 
@@ -633,7 +661,7 @@ if (new URLSearchParams(location.search).has('perf')) {
       domReadyMs: Math.round(nav?.domContentLoadedEventEnd ?? 0),
       loadMs: Math.round(nav?.loadEventEnd ?? 0),
       shortcuts: document.querySelectorAll('#shortcuts .slot').length,
-      wallpaperEnabled: Boolean(currentWallpaperImage)
+      wallpaperEnabled: Boolean(document.getElementById("ntpure-wallpaper-photo")?.getAttribute("src"))
     });
   };
   window.addEventListener('load', () => setTimeout(measure, 0), {once:true});

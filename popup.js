@@ -2,7 +2,7 @@
 const STORAGE_KEY = "amoled-ntp-shortcuts-v2";
 const SETTINGS_KEY = "ntp-am-settings-v1";
 const WALLPAPER_KEY = "ntp-am-wallpaper-v1";
-const TOTAL_SLOTS = 18;
+const TOTAL_SLOTS = 90;
 const DEFAULT_PREFS = {showClock:true, gridColumns:4, gridRows:2, gridBottomPosition:80, iconSize:"medium", showLabels:true, iconStyle:"floating"};
 const showClock = document.getElementById("show-clock");
 const backupInput = document.getElementById("backup-file");
@@ -18,7 +18,16 @@ function readPreferences() {
     gridBottomPosition: Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition)>=25 && Number(saved.gridBottomPosition)<=80 ? Number(saved.gridBottomPosition) : 80,
     iconSize: ["small","medium","large"].includes(saved.iconSize) ? saved.iconSize : "medium",
     showLabels: typeof saved.showLabels === "boolean" ? saved.showLabels : true,
-    iconStyle: ["floating","tiles","glass"].includes(saved.iconStyle) ? saved.iconStyle : "floating"
+    iconStyle: ["floating","tiles","glass"].includes(saved.iconStyle) ? saved.iconStyle : "floating",
+pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(saved.pageCount)))) : 1,
+gapX: Number.isFinite(Number(saved.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(saved.gapX)))) : 4,
+gapY: Number.isFinite(Number(saved.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(saved.gapY)))) : 18,
+clockSize: Number.isFinite(Number(saved.clockSize)) ? Math.max(24,Math.min(80,Math.round(Number(saved.clockSize)))) : 48,
+wallZoom: Number.isFinite(Number(saved.wallZoom)) ? Math.max(100,Math.min(200,Math.round(Number(saved.wallZoom)))) : 100,
+wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Math.round(Number(saved.wallX)))) : 50,
+wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Math.round(Number(saved.wallY)))) : 50,
+backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
+clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"
   };
 }
 function savePreference(key, value) {
@@ -70,7 +79,7 @@ function readSites() {
   return Array(TOTAL_SLOTS).fill(null);
 }
 function exportBackup() {
-  const backup = { app: "NTPure", backupVersion: 1, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
+  const backup = { app: "NTPure", backupVersion: 2, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -83,7 +92,7 @@ function exportBackup() {
 document.getElementById("export-backup").addEventListener("click", exportBackup);
 document.getElementById("choose-backup").addEventListener("click", () => { backupInput.value = ""; backupInput.click(); });
 function validateBackup(data) {
-  if (!data || !["NTPure", "NTP-Am"].includes(data.app) || data.backupVersion !== 1 || !Array.isArray(data.shortcuts) || ![8, 10, 12, 18].includes(data.shortcuts.length)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
+  if (!data || !["NTPure", "NTP-Am"].includes(data.app) || ![1,2].includes(data.backupVersion) || !Array.isArray(data.shortcuts) || ![8, 10, 12, 18, 90].includes(data.shortcuts.length)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
   const shortcuts = data.shortcuts.map(site => {
     if (site === null) return null;
     if (!site || typeof site.name !== "string" || typeof site.url !== "string") throw new Error("The backup contains an invalid shortcut.");
@@ -110,7 +119,16 @@ function validateBackup(data) {
     gridBottomPosition: Number.isFinite(Number(raw.gridBottomPosition)) && Number(raw.gridBottomPosition)>=25 && Number(raw.gridBottomPosition)<=80 ? Number(raw.gridBottomPosition) : 80,
     iconSize: ["small","medium","large"].includes(raw.iconSize) ? raw.iconSize : "medium",
     showLabels: typeof raw.showLabels === "boolean" ? raw.showLabels : true,
-    iconStyle: ["floating","tiles","glass"].includes(raw.iconStyle) ? raw.iconStyle : "floating"
+    iconStyle: ["floating","tiles","glass"].includes(raw.iconStyle) ? raw.iconStyle : "floating",
+pageCount: Number.isFinite(Number(raw.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(raw.pageCount)))) : 1,
+gapX: Number.isFinite(Number(raw.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(raw.gapX)))) : 4,
+gapY: Number.isFinite(Number(raw.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(raw.gapY)))) : 18,
+clockSize: Number.isFinite(Number(raw.clockSize)) ? Math.max(24,Math.min(80,Math.round(Number(raw.clockSize)))) : 48,
+wallZoom: Number.isFinite(Number(raw.wallZoom)) ? Math.max(100,Math.min(200,Math.round(Number(raw.wallZoom)))) : 100,
+wallX: Number.isFinite(Number(raw.wallX)) ? Math.max(0,Math.min(100,Math.round(Number(raw.wallX)))) : 50,
+wallY: Number.isFinite(Number(raw.wallY)) ? Math.max(0,Math.min(100,Math.round(Number(raw.wallY)))) : 50,
+backgroundColor: /^#[0-9a-f]{6}$/i.test(raw.backgroundColor || "") ? raw.backgroundColor : "#000000",
+clockColor: /^#[0-9a-f]{6}$/i.test(raw.clockColor || "") ? raw.clockColor : "#ffffff"
   };
   let wallpaper=null;
   if (data.wallpaper != null) {
@@ -137,7 +155,7 @@ backupInput.addEventListener("change", async () => {
     iconSizeSelect.value = restored.preferences.iconSize;
     labelsToggle.checked = restored.preferences.showLabels;
     iconStyleSelect.value = restored.preferences.iconStyle;
-    setStatus("Backup restored successfully.");
+    syncAdvanced(); setStatus("Backup restored successfully.");
   } catch (err) { setStatus(err.message || "Could not read that backup file.", true); }
 });
 
@@ -150,3 +168,7 @@ document.getElementById('edit-shortcuts').addEventListener('click', () => {
     setStatus('Open Settings from the New Tab Page to edit shortcuts.', true);
   }
 });
+
+function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "wallZoom", "wallX", "wallY", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}}
+syncAdvanced();
+for(const key of ["pageCount", "gapX", "gapY", "clockSize", "wallZoom", "wallX", "wallY", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value);});}

@@ -515,3 +515,12 @@ main {position:relative!important;z-index:2!important;background:transparent!imp
 #ntpure-wallpaper-photo {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;display:block;opacity:1!important;visibility:visible!important;z-index:0!important;}
 #ntpure-wallpaper-shade {position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;}
 body > main {position:relative!important;z-index:2!important;background:transparent!important;}
+
+html,body{background:var(--ntp-bg,#000)}
+.shortcuts{gap:var(--gap-y,18px) var(--gap-x,4px)}
+main{touch-action:pan-y}
+#page-dots{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:3px;z-index:10}
+#page-dots[hidden]{display:none}
+#page-dots button{width:24px;height:28px;border:0;background:transparent;padding:8px;cursor:pointer}
+#page-dots button:after{content:"";display:block;width:7px;height:7px;border-radius:50%;background:#777}
+#page-dots button[aria-current=true]:after{background:#eee}
