@@ -118,7 +118,8 @@ function loadSites() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
     if (Array.isArray(saved) && saved.length >= 8 && saved.length <= 90) {
-      allSites = saved.map(site => {
+      const cleanSite = (site, allowFolder=true) => {
+        if(allowFolder && site?.type==="folder" && typeof site.name==="string" && Array.isArray(site.items)) return {type:"folder",name:site.name.slice(0,30),items:site.items.slice(0,24).map(x=>cleanSite(x,false)).filter(Boolean)};
         if (!site || typeof site.name !== "string" ||
             typeof site.url !== "string") return null;
 
@@ -130,7 +131,8 @@ function loadSites() {
         } catch {
           return null;
         }
-      });
+      };
+      allSites = saved.map(x=>cleanSite(x));
       allSites = allSites.concat(Array(90 - allSites.length).fill(null));
       sites=allSites.slice(activePage*18,activePage*18+18);
     }
@@ -165,6 +167,8 @@ function openModal(index = null) {
   error.textContent = "";
 
   const site = index === null ? null : sites[index];
+  if(site?.type==="folder"){openFolder(index,true);return;}
+  document.getElementById("create-folder").hidden=!!site;
 
   title.textContent = site ? "Edit shortcut" : "Add shortcut";
   nameInput.value = site ? site.name : "";
@@ -278,6 +282,7 @@ async function getIconUrl(host) {
 function makeIcon(site) {
   const icon = document.createElement("div");
   icon.className = "icon";
+  if(site.type==="folder"){icon.classList.add("folder-icon");for(const item of site.items.slice(0,4)){const mini=makeIcon(item);icon.append(mini);}if(!site.items.length)icon.textContent="▦";return icon;}
   const img = document.createElement("img");
   const host = new URL(site.url).hostname;
   img.alt = "";
@@ -497,7 +502,7 @@ function render() {
           return;
         }
         // Navigate on the first tap; no 350ms double-tap wait.
-        window.location.assign(site.url);
+        if(site.type==="folder")openFolder(i,false);else window.location.assign(site.url);
       });
     }
 
@@ -524,7 +529,7 @@ function loadPreferences() {
   preferences.gridColumns = [4,5,6].includes(Number(saved.gridColumns)) ? Number(saved.gridColumns) : 4;
   preferences.gridRows = [1,2,3].includes(Number(saved.gridRows)) ? Number(saved.gridRows) : 2;
   preferences.gridBottomPosition = Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition) >= 25 && Number(saved.gridBottomPosition) <= 80 ? Number(saved.gridBottomPosition) : 80;
-  preferences.iconSize = ["small","medium","large"].includes(saved.iconSize) ? saved.iconSize : "medium";
+  preferences.iconSize = ({small:38,medium:46,large:56}[saved.iconSize] || (Number(saved.iconSize)>=30 && Number(saved.iconSize)<=90 ? Number(saved.iconSize) : 46));
   preferences.showLabels = typeof saved.showLabels === "boolean" ? saved.showLabels : true;
   Object.assign(preferences, {pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(saved.pageCount)))) : 1,
 gapX: Number.isFinite(Number(saved.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(saved.gapX)))) : 4,
@@ -551,7 +556,7 @@ function applyShortcutAppearance() {
   clockTime.style.fontSize=preferences.clockSize+"px"; clockPanel.style.color=preferences.clockColor; clockTime.style.color=preferences.clockColor; clockDate.style.color=preferences.clockColor;
   shortcuts.style.setProperty("--grid-columns", String(preferences.gridColumns));
   shortcuts.style.setProperty("--grid-lift", String((80 - preferences.gridBottomPosition) * 0.5) + "vh");
-  shortcuts.dataset.iconSize = preferences.iconSize;
+  shortcuts.style.setProperty("--chosen-icon",preferences.iconSize+"px");
   shortcuts.dataset.iconStyle = preferences.iconStyle;
   shortcuts.classList.toggle("hide-labels", !preferences.showLabels);
 }
@@ -648,6 +653,7 @@ document.querySelector('main').addEventListener('pointercancel',()=>swipe=null);
 document.querySelector('main').addEventListener('click',e=>{if(performance.now()<swipeBlock){e.preventDefault();e.stopImmediatePropagation();}},true);
 loadSites();
 loadPreferences();
+initFolders();
 
 window.addEventListener('resize',()=>{if(editMode)positionEditModeBar();});
 if('ResizeObserver' in window) new ResizeObserver(()=>{if(editMode)positionEditModeBar();}).observe(document.getElementById('shortcuts'));
@@ -691,3 +697,17 @@ function paintWallpaperCrop(photo,p){
  document.getElementById('wall-save').onclick=()=>{try{const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');localStorage.setItem(SETTINGS_KEY,JSON.stringify({...saved,...draft}));Object.assign(preferences,draft);close();}catch{document.getElementById('wall-adjust-error').textContent='Unable to save wallpaper adjustment.';}};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
 })();
+
+function initFolders(){
+ const $=id=>document.getElementById(id), overlay=$('folder-overlay');let index=-1, managing=false;
+ const current=()=>sites[index];
+ function commit(){try{saveSites();render();return true;}catch(e){$('folder-status').textContent='Storage is full. Changes could not be saved.';loadSites();render();return false;}}
+ function refresh(){const f=current();if(!f||f.type!=='folder'){overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').disabled=f.items.length>0;const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>location.assign(item.url);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{const dest=sites.findIndex((x,k)=>!x&&k<preferences.gridColumns*preferences.gridRows);if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}sites[dest]=f.items.splice(j,1)[0];commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
+ window.openFolder=(i,edit)=>{index=i;managing=edit;overlay.hidden=false;$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
+ $('create-folder').onclick=()=>{const i=editingIndex;if(i===null||sites[i])return;sites[i]={type:'folder',name:'New folder',items:[]};if(commit()){closeModal();window.openFolder(i,true);}};
+ $('folder-close').onclick=()=>overlay.hidden=true;overlay.onclick=e=>{if(e.target===overlay)overlay.hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.hidden=true;});$('folder-edit').onclick=()=>{managing=true;refresh();};
+ $('folder-rename').onclick=()=>{const name=$('folder-name').value.trim();if(name){current().name=name;commit();refresh();}};
+ $('folder-move').onclick=()=>{const k=Number($('folder-pick').value),x=sites[k];if(!x||x.type==='folder'||current().items.length>=24)return;current().items.push(x);sites[k]=null;commit();refresh();};
+ $('folder-add').onclick=()=>{try{const name=$('folder-new-name').value.trim();if(!name)throw Error();const url=normaliseUrl($('folder-new-url').value);if(current().items.length>=24)return;current().items.push({name,url});commit();$('folder-new-name').value='';$('folder-new-url').value='';refresh();}catch{$('folder-status').textContent='Enter a name and valid website URL.';}};
+ $('folder-delete').onclick=()=>{if(current().items.length)return;sites[index]=null;commit();overlay.hidden=true;};
+}

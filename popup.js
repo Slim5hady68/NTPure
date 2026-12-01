@@ -16,7 +16,7 @@ function readPreferences() {
     gridColumns: [4,5,6].includes(Number(saved.gridColumns)) ? Number(saved.gridColumns) : 4,
     gridRows: [1,2,3].includes(Number(saved.gridRows)) ? Number(saved.gridRows) : 2,
     gridBottomPosition: Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition)>=25 && Number(saved.gridBottomPosition)<=80 ? Number(saved.gridBottomPosition) : 80,
-    iconSize: ["small","medium","large"].includes(saved.iconSize) ? saved.iconSize : "medium",
+    iconSize: ({small:38,medium:46,large:56}[saved.iconSize] || (Number(saved.iconSize)>=30 && Number(saved.iconSize)<=90 ? Number(saved.iconSize) : 46)),
     showLabels: typeof saved.showLabels === "boolean" ? saved.showLabels : true,
     iconStyle: ["floating","tiles","glass"].includes(saved.iconStyle) ? saved.iconStyle : "floating",
 pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(saved.pageCount)))) : 1,
@@ -62,14 +62,15 @@ const iconStyleSelect = document.getElementById("icon-style");
 iconStyleSelect.value = readPreferences().iconStyle;
 iconStyleSelect.addEventListener("change", () => savePreference("iconStyle", iconStyleSelect.value));
 updateColumnButtons(readPreferences().gridColumns);
-iconSizeSelect.value = readPreferences().iconSize;
+function syncIconSize(value){iconSizeSelect.value=value;document.getElementById("icon-size-out").textContent=value+" px";}
+syncIconSize(readPreferences().iconSize);
 labelsToggle.checked = readPreferences().showLabels;
 columnButtons.forEach(button => button.addEventListener("click", () => {
   const columns = Number(button.dataset.columns);
   savePreference("gridColumns", columns);
   updateColumnButtons(columns);
 }));
-iconSizeSelect.addEventListener("change", () => savePreference("iconSize", iconSizeSelect.value));
+iconSizeSelect.addEventListener("input", () => {const n=Number(iconSizeSelect.value);syncIconSize(n);savePreference("iconSize",n);});
 labelsToggle.addEventListener("change", () => savePreference("showLabels", labelsToggle.checked));
 function readSites() {
   try {
@@ -93,8 +94,9 @@ document.getElementById("export-backup").addEventListener("click", exportBackup)
 document.getElementById("choose-backup").addEventListener("click", () => { backupInput.value = ""; backupInput.click(); });
 function validateBackup(data) {
   if (!data || !["NTPure", "NTP-Am"].includes(data.app) || ![1,2].includes(data.backupVersion) || !Array.isArray(data.shortcuts) || ![8, 10, 12, 18, 90].includes(data.shortcuts.length)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
-  const shortcuts = data.shortcuts.map(site => {
+  const validateSite = (site, allowFolder=true) => {
     if (site === null) return null;
+    if(allowFolder && site?.type === "folder" && typeof site.name === "string" && Array.isArray(site.items) && site.items.length<=24 && site.items.every(x=>x && x.type!=="folder")) return {type:"folder",name:site.name.slice(0,30),items:site.items.map(x=>validateSite(x,false))};
     if (!site || typeof site.name !== "string" || typeof site.url !== "string") throw new Error("The backup contains an invalid shortcut.");
     const url = new URL(site.url);
     if (!["http:", "https:"].includes(url.protocol) || !url.hostname.includes(".")) throw new Error("The backup contains an invalid website address.");
@@ -109,7 +111,8 @@ function validateBackup(data) {
       custom.iconUrl = imageUrl.href;
     }
     return { name: site.name.slice(0, 30), url: url.href, ...custom };
-  });
+  };
+  const shortcuts=data.shortcuts.map(x=>validateSite(x));
   while (shortcuts.length < TOTAL_SLOTS) shortcuts.push(null);
   const raw = data.preferences || {};
   const preferences = {
@@ -117,7 +120,7 @@ function validateBackup(data) {
     gridColumns: [4,5,6].includes(Number(raw.gridColumns)) ? Number(raw.gridColumns) : 4,
     gridRows: [1,2,3].includes(Number(raw.gridRows)) ? Number(raw.gridRows) : 2,
     gridBottomPosition: Number.isFinite(Number(raw.gridBottomPosition)) && Number(raw.gridBottomPosition)>=25 && Number(raw.gridBottomPosition)<=80 ? Number(raw.gridBottomPosition) : 80,
-    iconSize: ["small","medium","large"].includes(raw.iconSize) ? raw.iconSize : "medium",
+    iconSize: ({small:38,medium:46,large:56}[raw.iconSize] || (Number(raw.iconSize)>=30 && Number(raw.iconSize)<=90 ? Number(raw.iconSize) : 46)),
     showLabels: typeof raw.showLabels === "boolean" ? raw.showLabels : true,
     iconStyle: ["floating","tiles","glass"].includes(raw.iconStyle) ? raw.iconStyle : "floating",
 pageCount: Number.isFinite(Number(raw.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(raw.pageCount)))) : 1,
@@ -152,7 +155,7 @@ backupInput.addEventListener("change", async () => {
     updateColumnButtons(restored.preferences.gridColumns);
     updateRowButtons(restored.preferences.gridRows);
     syncPosition(restored.preferences.gridBottomPosition);
-    iconSizeSelect.value = restored.preferences.iconSize;
+    syncIconSize(restored.preferences.iconSize);
     labelsToggle.checked = restored.preferences.showLabels;
     iconStyleSelect.value = restored.preferences.iconStyle;
     syncAdvanced(); setStatus("Backup restored successfully.");

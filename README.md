@@ -112,3 +112,6 @@ Wallpapers are stored locally in your browser and included in exported JSON back
 - Spacing and pages are in Shortcut Grid Layout; clock and background controls are in their respective sections. Adjust wallpaper opens a live pinch-to-zoom and drag preview with Save, Reset and Cancel.
 - Backups include all pages; older backups can be imported. Export a backup before upgrading.
 - Preview build: device testing required.
+
+### Preview 4
+Icon size slider (30–90 px, limited by grid width). Create folders from an empty shortcut slot; use Manage folder to add or move shortcuts. Folders support up to 24 shortcuts and are included in backups.

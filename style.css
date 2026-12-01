@@ -526,3 +526,17 @@ main{touch-action:pan-y}
 #page-dots button[aria-current=true]:after{background:#eee}
 
 #wall-adjust{position:fixed;inset:0;z-index:10000;touch-action:none;user-select:none;overscroll-behavior:none}#wall-adjust[hidden]{display:none!important}.wall-adjust-tools{position:absolute;top:12px;left:12px;right:12px;background:#131c23ed;color:#e9f3f8;border:1px solid #3b515e;border-radius:12px;padding:12px;text-align:center;font:14px Arial,sans-serif}.wall-adjust-tools div{display:flex;gap:8px;margin-top:10px}.wall-adjust-tools button{flex:1;padding:10px;background:#19242c;color:#e9f3f8;border:1px solid #3b515e;border-radius:8px;font:inherit}.wall-adjust-tools #wall-save{background:#64dfff;color:#001018}#wall-adjust-error{display:block;color:#ff8989}
+
+.shortcuts .slot > .icon {width:min(var(--chosen-icon,46px),100%);height:auto;aspect-ratio:1;flex-shrink:0;}
+.shortcuts .slot > .icon > img {width:62%;height:62%;}
+.shortcuts .slot > .folder-icon {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;padding:5px;background:#25262b;border-radius:14px;}
+.shortcuts .folder-icon > .icon {width:100%;height:100%;min-width:0;background:transparent;border:0;border-radius:4px;font-size:12px;}
+.shortcuts .folder-icon > .icon img {width:90%;height:90%;}
+.folder-panel {max-height:85dvh;overflow:auto;}
+.folder-item {display:flex;align-items:center;gap:6px;margin:8px 0;}
+.folder-item button:first-child {display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden;}
+.folder-panel button:not(.close-button) {background:#202126;color:#eee;border:1px solid #45474c;border-radius:9px;padding:8px;cursor:pointer;}
+.folder-panel button:disabled {opacity:.4;}
+.folder-panel input,.folder-panel select {display:block;width:100%;margin:5px 0 8px;background:#17191c;color:#eee;border:1px solid #45474c;border-radius:8px;padding:9px;}
+#folder-tools label {display:block;margin-top:12px;color:#bbb;}
+#folder-tools[hidden],#folder-edit[hidden],#create-folder[hidden] {display:none;}
