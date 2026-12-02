@@ -27,6 +27,17 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 - **Backup and restore:** Save shortcuts, folders, pages, images and preferences to a JSON file.
 - **Local storage and caching:** Your configuration stays in your browser, with service-worker caching for repeat visits.
 
+## What's New in v2.3.1
+
+- Up to five swipeable shortcut pages with page indicators.
+- Shortcut folders with up to 24 websites per folder and a simplified Shortcut or Folder creation menu.
+- Adjustable icon sizing from 30–90 px, subject to grid width.
+- Independent horizontal and vertical shortcut spacing, with bottom-anchored rows and adjustable vertical positioning.
+- Custom background colours and adjustable clock size and colour.
+- Live wallpaper adjustment with pinch-to-zoom, drag positioning, Fit, Reset and a zoom slider. Uploading a photo opens the editor automatically.
+- Consistent settings menus and expandable controls.
+- Updated backup and restore support for shortcut pages and folders, with compatibility for older backups.
+
 ## Getting started
 
 Open [NTPure](https://slim5hady68.github.io/NTPure/) in your browser.
