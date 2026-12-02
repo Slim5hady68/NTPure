@@ -354,7 +354,7 @@ main {
 .settings-sheet iframe {margin-top:38px;height:calc(100% - 38px);}
 .sheet-close {top:2px;right:12px;}
 
-/* v2.1.8: ensure 12px cog remains visible against AMOLED black */
+/* v2.1.8: ensure 12px cog remains visible against Black */
 .settings-handle-trigger svg { color:#a0a0a0 !important; stroke:#a0a0a0 !important; width:12px; height:12px; }
 
 /* v2.0.2: selectable icon treatments, with existing borderless style as default. */
