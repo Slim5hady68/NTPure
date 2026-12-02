@@ -9,11 +9,14 @@ const output=document.getElementById('wallpaper-percent');
 const status=document.getElementById('wallpaper-status');
 let state={image:'',darkness:35};
 try {const stored=JSON.parse(localStorage.getItem(KEY));if(stored && typeof stored==='object')state={image:typeof stored.image==='string'?stored.image:'',darkness:Number.isFinite(Number(stored.darkness))?Math.max(0,Math.min(90,Number(stored.darkness))):35};}catch{}
-const update=()=>{controls.hidden=!state.image;slider.value=String(state.darkness);output.textContent=state.darkness+'%';};
+const update=()=>{document.getElementById("adjust-wallpaper").disabled=!state.image;controls.hidden=!state.image;slider.value=String(state.darkness);output.textContent=state.darkness+'%';};
 function persist() {try {if(state.image)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY);window.parent.postMessage({type:'ntpam-wallpaper-updated'},location.origin);status.textContent='Background saved.';return true;}catch{status.textContent='Not enough browser storage. Try a smaller wallpaper or export a backup.';return false;}}
+function openAdjustment(){if(parent!==window)parent.postMessage({type:"ntpure-adjust-wallpaper"},location.origin);}
+window.addEventListener("ntpure-wallpaper-restored",()=>{try{state=JSON.parse(localStorage.getItem(KEY))||{image:"",darkness:35};}catch{}update();});
 // Preserve original image bytes when storage permits; resize larger images only if needed.
 fileInput.addEventListener('change',async()=>{
  const file=fileInput.files?.[0];
+ fileInput.value="";
  if(!file){status.textContent='No image selected.';return;}
  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
   status.textContent='Choose a JPG, PNG or WebP image.';return;
@@ -53,13 +56,13 @@ fileInput.addEventListener('change',async()=>{
     const resized=canvas.toDataURL('image/jpeg',0.85);
     if(!resized.startsWith('data:image/jpeg;base64,'))throw Error('Image resizing is unavailable. Try a smaller photo.');
     state.image=resized;
-    if(persist()){update();status.textContent='Wallpaper saved ('+canvas.width+' × '+canvas.height+').';return;}
+    if(persist()){update();status.textContent='Wallpaper saved ('+canvas.width+' × '+canvas.height+').';openAdjustment();return;}
     state.image=previous;
    }
    return;
   }
   update();
-  status.textContent='Wallpaper saved ('+dimensions.join(' × ')+').';
+  status.textContent='Wallpaper saved ('+dimensions.join(' × ')+').';openAdjustment();
  }catch(e){status.textContent='Upload failed: '+(e?.message||'Unable to read this photo.');}
 });
 remove.addEventListener('click' ,()=>{state.image='';persist();update();});

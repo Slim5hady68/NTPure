@@ -23,9 +23,9 @@ pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math
 gapX: Number.isFinite(Number(saved.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(saved.gapX)))) : 4,
 gapY: Number.isFinite(Number(saved.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(saved.gapY)))) : 18,
 clockSize: Number.isFinite(Number(saved.clockSize)) ? Math.max(24,Math.min(80,Math.round(Number(saved.clockSize)))) : 48,
-wallZoom: Number.isFinite(Number(saved.wallZoom)) ? Math.max(100,Math.min(200,Math.round(Number(saved.wallZoom)))) : 100,
-wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Math.round(Number(saved.wallX)))) : 50,
-wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Math.round(Number(saved.wallY)))) : 50,
+wallZoom: Number.isFinite(Number(saved.wallZoom)) ? Math.max(0.000001,Math.min(300,Number(saved.wallZoom))) : 100,
+wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Number(saved.wallX))) : 50,
+wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Number(saved.wallY))) : 50,
 backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
 clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"
   };
@@ -127,9 +127,9 @@ pageCount: Number.isFinite(Number(raw.pageCount)) ? Math.max(1,Math.min(5,Math.r
 gapX: Number.isFinite(Number(raw.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(raw.gapX)))) : 4,
 gapY: Number.isFinite(Number(raw.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(raw.gapY)))) : 18,
 clockSize: Number.isFinite(Number(raw.clockSize)) ? Math.max(24,Math.min(80,Math.round(Number(raw.clockSize)))) : 48,
-wallZoom: Number.isFinite(Number(raw.wallZoom)) ? Math.max(100,Math.min(200,Math.round(Number(raw.wallZoom)))) : 100,
-wallX: Number.isFinite(Number(raw.wallX)) ? Math.max(0,Math.min(100,Math.round(Number(raw.wallX)))) : 50,
-wallY: Number.isFinite(Number(raw.wallY)) ? Math.max(0,Math.min(100,Math.round(Number(raw.wallY)))) : 50,
+wallZoom: Number.isFinite(Number(raw.wallZoom)) ? Math.max(0.000001,Math.min(300,Number(raw.wallZoom))) : 100,
+wallX: Number.isFinite(Number(raw.wallX)) ? Math.max(0,Math.min(100,Number(raw.wallX))) : 50,
+wallY: Number.isFinite(Number(raw.wallY)) ? Math.max(0,Math.min(100,Number(raw.wallY))) : 50,
 backgroundColor: /^#[0-9a-f]{6}$/i.test(raw.backgroundColor || "") ? raw.backgroundColor : "#000000",
 clockColor: /^#[0-9a-f]{6}$/i.test(raw.clockColor || "") ? raw.clockColor : "#ffffff"
   };
@@ -158,7 +158,7 @@ backupInput.addEventListener("change", async () => {
     syncIconSize(restored.preferences.iconSize);
     labelsToggle.checked = restored.preferences.showLabels;
     iconStyleSelect.value = restored.preferences.iconStyle;
-    syncAdvanced(); setStatus("Backup restored successfully.");
+    syncAdvanced(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); setStatus("Backup restored successfully.");
   } catch (err) { setStatus(err.message || "Could not read that backup file.", true); }
 });
 

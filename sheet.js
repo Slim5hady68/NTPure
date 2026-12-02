@@ -25,7 +25,7 @@
   }
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== document.getElementById('settings-frame').contentWindow) return;
-    if (event.data?.type === 'ntpure-adjust-wallpaper') {setOpen(false);window.startWallpaperAdjust?.();}
+    if (event.data?.type === 'ntpure-adjust-wallpaper') {window.startWallpaperAdjust?.().then(ok=>{if(ok)setOpen(false);});}
     if (event.data?.type === 'ntpam-edit-shortcuts') setOpen(false);
     if (event.data?.type === 'ntpam-wallpaper-updated') {
       window.applyNtpWallpaper?.();
