@@ -2,9 +2,9 @@
 
 **Version 2.3.1** · **Authored by JT26~ai**
 
-NTPure is a lightweight, customisable New Tab Page with an optional true-black AMOLED background or your own wallpaper. Keep your favourite websites within reach, arrange shortcuts your way, and enjoy a clean interface without a built-in search bar or unnecessary clutter.
+NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites within reach with a flexible shortcut grid, personalised icons and your choice of background. No built-in search bar or unnecessary clutter.
 
-**Try NTPure:** https://slim5hady68.github.io/NTPure/
+**[Open NTPure](https://slim5hady68.github.io/NTPure/)**
 
 ## Screenshots
 
@@ -17,107 +17,83 @@ NTPure is a lightweight, customisable New Tab Page with an optional true-black A
 
 ## Features
 
-- **Three icon styles:** Floating (borderless), Uniform Rounded Tiles, and Smoked Glass with glossy reflections and dimensional shading.
-- **Customisable shortcut icons:** Personalise each shortcut icon individually using its website favicon or your own PNG/JPG/WebP image.
-- **Flexible shortcut grid:** Choose 4, 5 or 6 columns and 1, 2 or 3 rows, automatically stack rows upwards from the bottom and fine-tune the grid height with a vertical position slider, and adjust icon size and optional website labels.
-- **Drag-and-drop ordering:** Press and hold a shortcut to rearrange it.
-- **Optional clock and date:** Show or hide them in Settings.
-- **Discreet settings panel:** A 12px grey cog opens a slide-up panel; close it using × or by tapping outside.
-- **Backup and restore:** Export shortcuts, icon choices, uploaded icon images, wallpapers, and preferences to a JSON file.
-- **Custom wallpaper:** Upload a JPG, PNG or WebP background image, and adjust its darkness with a slider; AMOLED black remains the default.
-- **Local storage and caching:** Your setup stays in your browser, while service-worker caching can improve repeat load times.
+- **Flexible layout:** 4–6 columns, 1–3 rows, up to five swipeable shortcut pages, adjustable spacing and vertical position.
+- **Shortcut folders:** Organise related websites into folders containing up to 24 shortcuts each.
+- **Personalised icons:** Three icon styles, website favicons or uploaded images, adjustable icon size (30–90 px, subject to grid width) and optional labels.
+- **Drag and drop:** Rearrange shortcuts and folders within the grid.
+- **Clock and date:** Optional display with adjustable clock size and colour.
+- **Custom backgrounds:** Choose a solid colour or upload a wallpaper with adjustable darkness, zoom and positioning.
+- **Minimal settings:** A discreet cog opens a slide-up settings panel.
+- **Backup and restore:** Save shortcuts, folders, pages, images and preferences to a JSON file.
+- **Local storage and caching:** Your configuration stays in your browser, with service-worker caching for repeat visits.
 
-## Getting Started
+## What's New in v2.3.1
 
-Open **https://slim5hady68.github.io/NTPure/**.
+- Up to five swipeable shortcut pages with page indicators.
+- Shortcut folders with up to 24 websites per folder and a simplified Shortcut or Folder creation menu.
+- Adjustable icon sizing from 30–90 px, subject to grid width.
+- Independent horizontal and vertical shortcut spacing, with bottom-anchored rows and adjustable vertical positioning.
+- Custom background colours and adjustable clock size and colour.
+- Live wallpaper adjustment with pinch-to-zoom, drag positioning, Fit, Reset and a zoom slider. Uploading a photo opens the editor automatically.
+- Consistent settings menus and expandable controls.
+- Updated backup and restore support for shortcut pages and folders, with compatibility for older backups.
 
-### Use with BareBrowser on Android
+## Getting started
 
-1. Install or enable the **Custom New Tab URL** extension.
-2. Set its URL to `https://slim5hady68.github.io/NTPure/`.
+Open [NTPure](https://slim5hady68.github.io/NTPure/) in your browser.
+
+### BareBrowser on Android
+
+1. Install or enable the [Custom New Tab URL extension](https://chromewebstore.google.com/detail/custom-new-tab-url/llpkgglbglhcmccbkihpkeckfdlfbopa).
+2. Set the new tab URL to `https://slim5hady68.github.io/NTPure/`.
 3. Save and open a new tab.
 
-Other browsers may offer different ways to configure a custom New Tab Page.
+Other browsers may provide different ways to configure a custom New Tab Page.
 
-## How to Use
+## Shortcuts and folders
 
-### Add, edit, or remove shortcuts
+- **Add:** Tap an empty **+** slot, choose Shortcut, enter a name and URL, then save.
+- **Edit or remove:** Open Settings → **Edit shortcuts**, then tap a shortcut. Tap **Done** when finished.
+- **Rearrange:** Press and hold a shortcut or folder, drag it to another position and release.
+- **Create a folder:** Tap an empty slot, choose Folder and enter a name. Open the folder and use its management controls to add or move shortcuts into it. Empty a folder before deleting it.
+- **Switch pages:** Swipe horizontally or tap the page indicator dots. The dots are hidden when only one page is enabled.
 
-- **Add:** Tap an empty **+** position, enter a website name and URL, then save.
-- **Edit:** Open Settings → **Edit shortcuts**, then tap the shortcut you want to change. Tap **Done** to return to normal browsing.
-- **Remove:** Open the shortcut editor and choose **Remove**.
-- **Rearrange:** Press and hold a shortcut, move it to another position, then release.
+## Personalise your layout
 
-### Choose a custom icon
-
-In the shortcut editor, select an icon source:
-
-1. **Website favicon** — use the website's automatically retrieved icon.
-2. **Upload image** — choose a PNG, JPG, or WebP file from your device. NTPure resizes uploaded icons to 96 × 96 pixels and stores them locally.
-
-You can switch back to the website favicon at any time. Uploaded icons are stored locally and can be included in your backups.
-
-### Change the appearance
-
-Tap the small grey cog in the bottom-right corner. Under **Icon style**, choose:
+Tap the small cog to open Settings. Choose an icon style:
 
 | Style | Appearance |
 | --- | --- |
-| **Floating** | Clean, borderless icons over any background |
-| **Uniform Rounded Tiles** | Consistent rounded-square icon backgrounds |
-| **Smoked Glass** | Glossy, smoky circular icons with highlights and depth |
+| Floating | Clean, borderless icons |
+| Uniform Rounded Tiles | Consistent rounded-square backgrounds |
+| Smoked Glass | Glossy, smoky circular icons with highlights and depth |
 
-Open **Shortcut Grid Layout** under **Shortcut appearance** to expand the layout controls. Choose **4, 5 or 6 columns**, **1, 2 or 3 rows**, and use the **Vertical position** slider to raise the shortcut grid from its default bottom position. Additional rows build upwards without moving the bottom row. Choosing fewer rows hides extra shortcuts without deleting them. Tap the layout box again to collapse it.
+Use the icon size slider and label visibility setting to customise shortcuts. Individual icons can use website favicons or uploaded PNG, JPG or WebP images.
 
-You can also change icon size, label visibility, and clock/date display. Your choices are saved automatically.
+Expand **Shortcut Grid Layout** to adjust columns, rows, pages, horizontal and vertical spacing, and vertical position. Rows stack upwards from the bottom by default. Reducing the number of rows or pages hides extra shortcuts rather than deleting them.
 
-### Back up and restore
+## Background and wallpaper
 
-Open Settings and choose **Export backup** to download a JSON file. Use **Restore backup** to import a saved configuration.
+Open **Settings → Background** to select a solid background colour or upload a JPG, PNG or WebP wallpaper. True black is available for AMOLED displays.
 
-Backups include your shortcut order, preferences, uploaded icon images, and wallpaper image data. **Restoring a backup replaces the current configuration**, so export your existing setup first if you want to keep it.
+Uploading a wallpaper opens the adjustment screen automatically. To reposition an existing wallpaper, select **Adjust wallpaper**.
 
-## Privacy and Storage
+- Pinch to zoom and drag to reposition the photograph.
+- Use **Fit** to display the entire image, or use the zoom slider for finer control.
+- **Reset** restores centred, full-screen coverage.
+- **Save** keeps your adjustments; **Cancel** discards framing changes, not the uploaded photograph.
 
-NTPure stores shortcuts, uploaded icons, and preferences locally in your browser using `localStorage`. Your personal shortcut configuration is not uploaded to GitHub.
+Use the wallpaper darkness slider to improve shortcut visibility. Available browser storage determines how much image data can be saved.
 
-Website favicons may be fetched from Google's favicon service.
+## Backup and privacy
 
-Clearing browser site data can remove your saved shortcuts and settings. Keep a JSON backup, especially before changing browsers or clearing data.
+Use **Export backup** in Settings to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
 
-## Custom Wallpapers
-
-Open **Settings → Background** and tap **Upload wallpaper** to choose a JPG, PNG or WebP image from your device. Use the **Wallpaper darkness** slider (0–90%) to adjust its appearance, or select **AMOLED black** to remove the wallpaper.
-
-There is no fixed 3 MB upload limit. Original images are saved when browser storage permits; larger images may be resized and compressed automatically to fit. Available browser storage still limits the saved image size. If resizing is blocked by your browser or storage is full, try a smaller image.
-
-Wallpapers are stored locally in your browser and included in exported JSON backups. Keep a backup before clearing browser data.
-
-## Release Highlights — v2.3 Preview
-
-- Bottom-anchored shortcut grid with automatic upward stacking.
-- A single vertical position slider for a simpler layout.
-- Wallpaper uploads without a fixed 3 MB limit.
+NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Google's favicon service. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
 
 ## Credits
 
-**NTPure v2.3 Preview**  
-**Authored by JT26~ai**  
-**Icon concept credit: DrumDestroyer**
+**NTPure v2.3.1** · **JT26~ai**  
+Icon concept credit: **DrumDestroyer**
 
 *Minimalist by design. Personalised by you.*
-
-## 2.3 preview
-- Up to five shortcut pages (swipe or tap page dots). Each page retains its own 18 slots; reducing rows or pages hides rather than deletes shortcuts.
-- Spacing and pages are in Shortcut Grid Layout; clock and background controls are in their respective sections. Adjust wallpaper opens a live pinch-to-zoom and drag preview with Save, Reset and Cancel.
-- Backups include all pages; older backups can be imported. Export a backup before upgrading.
-- Preview build: device testing required.
-
-### Preview 4
-Icon size slider (30–90 px, limited by grid width). Create folders from an empty shortcut slot; use Manage folder to add or move shortcuts. Folders support up to 24 shortcuts and are included in backups.
-
-### Preview 5
-Choose Shortcut or Folder at the top of the empty-slot editor. Folder creation only requires a name; use Manage folder to populate it.
-
-### 2.3.1 wallpaper fix
-Upload a photo to open the live editor automatically. Pinch, drag, use Fit or the zoom slider, then Save. Cancel discards framing changes, not the uploaded photo.
