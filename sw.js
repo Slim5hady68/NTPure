@@ -1,13 +1,13 @@
-/* NTPure Web v2.4 Preview 6: same-origin app shell and cross-origin favicon caching. */
+/* NTPure Web v2.4 Preview 7: same-origin app shell and cross-origin favicon caching. */
 'use strict';
-const VERSION = 'ntpure-2.4-preview6';
+const VERSION = 'ntpure-2.4-preview7';
 const SHELL_CACHE = VERSION + '-shell';
 const ICON_CACHE = VERSION + '-icons';
 const APP_FILES = ['./', './index.html', './style.css', './script.js', './settings.html', './popup.css', './popup.js', './sheet.js', './settings-ui.js', './wallpaper.js', './images/greasyfork.svg'];
 const MAX_ICONS = 80;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(APP_FILES))
+  event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(APP_FILES.map(file => new Request(new URL(file, self.registration.scope), {cache: "reload"}))))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
@@ -43,34 +43,25 @@ async function cacheIcon(request) {
     throw error;
   }
 }
-// Fast repeat visits: serve the installed shell immediately, then refresh it
-// in the background for the next visit. The versioned install precache ensures
-// a new deployment gets a fresh shell when the new worker activates.
+// Network-first for documents; exact versioned asset keys prevent stale matches.
 async function shellResponse(request, event) {
   const cache = await caches.open(SHELL_CACHE);
-  const stored = await cache.match(request, { ignoreSearch: true });
-  if (stored) {
-    event.waitUntil((async () => {
-      try {
-        const response = await fetch(request, { cache: 'no-store' });
-        if (response.ok && response.type === 'basic') {
-          await cache.put(request, response.clone());
-        }
-      } catch (_) { /* Remain usable offline. */ }
-    })());
-    return stored;
-  }
+  const url = new URL(request.url);
+  const documentRequest = request.mode === 'navigate' || url.pathname.endsWith('.html');
+  const stored = await cache.match(request);
+  if (!documentRequest && stored) return stored;
   try {
-    const response = await fetch(request, { cache: 'no-store' });
+    const response = await fetch(request, {cache: 'no-store'});
     if (response.ok && response.type === 'basic') {
       await cache.put(request, response.clone()).catch(() => {});
     }
-    return response;
+    if (response.ok || !stored) return response;
+    return stored;
   } catch (error) {
-    if (request.mode === 'navigate') {
-      const fallback = await cache.match('./index.html');
-      if (fallback) return fallback;
-    }
+    if (stored) return stored;
+    url.search = '';
+    const fallback = await cache.match(url.href);
+    if (fallback) return fallback;
     throw error;
   }
 }

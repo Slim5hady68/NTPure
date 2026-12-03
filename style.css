@@ -566,5 +566,5 @@ main{touch-action:pan-y}
 #icon-source-menu button[hidden]{display:none!important;}
 
 .icon.adaptive-tile.dark-tile::after {content:"";position:absolute;inset:0;border:1px solid #fff;border-radius:inherit;pointer-events:none;box-sizing:border-box;z-index:1;}
-/* Preview 6: neutral AMOLED sheet chrome. */
+/* Preview 7: neutral AMOLED sheet chrome. */
 .settings-sheet{background:#080808;border-top:1px solid #333}.settings-sheet iframe{background:#080808}.sheet-close{color:#aaa}

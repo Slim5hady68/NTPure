@@ -1,6 +1,6 @@
 # NTPure — Minimalist Customisable New Tab Page
 
-**Version 2.4 Preview 6** · **Authored by JT26~ai**
+**Version 2.4 Preview 7** · **Authored by JT26~ai**
 
 NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites within reach with a flexible shortcut grid, personalised icons and your choice of background. No built-in search bar or unnecessary clutter.
 
@@ -82,11 +82,11 @@ NTPure stores your configuration locally using browser storage. Your personal sh
 
 ## Credits
 
-**NTPure v2.4 Preview 6** · **JT26~ai**  
+**NTPure v2.4 Preview 7** · **JT26~ai**  
 Icon concept credit: **DrumDestroyer**
 
 *Minimalist by design. Personalised by you.*
 
-### Preview 6
+### Preview 7
 
-Settings now use swipeable Shortcuts and General pages with a refined AMOLED appearance. Uniform Rounded Tiles selections migrate to Full Tiles.
+Subtle blue dropdown accents complement the AMOLED settings panel. Updated service worker caching checks documents online and uses exact versioned asset URLs, with offline fallback. The swipeable settings layout and existing preferences are unchanged.
