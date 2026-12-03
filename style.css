@@ -562,3 +562,5 @@ main{touch-action:pan-y}
 
 .shortcuts[data-icon-style="adaptive"] .slot:not(.empty) .icon.adaptive-tile > img.tile-inset,.icon.adaptive-tile > img.tile-inset {width:82%;height:82%;}
 #refresh-icon {font-size:12px;padding:5px 8px;background:#25262b;color:#eee;border:1px solid #555;border-radius:6px;}
+
+#icon-source-menu button[hidden]{display:none!important;}

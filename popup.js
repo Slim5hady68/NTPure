@@ -110,7 +110,7 @@ function validateBackup(data) {
       if (imageUrl.protocol !== "https:") throw new Error("Icon URLs must use HTTPS.");
       custom.iconUrl = imageUrl.href;
     }
-    return { name: site.name.slice(0, 30), url: url.href, ...custom, ...(/^#[0-9a-f]{6}$/i.test(site.tileColor||"")?{tileColor:site.tileColor}:{}) };
+    return { name: site.name.slice(0, 30), url: url.href, ...custom, ...(["kiwi","google","website"].includes(site.iconSource)?{iconSource:site.iconSource}:{}), ...(/^#[0-9a-f]{6}$/i.test(site.tileColor||"")?{tileColor:site.tileColor}:{}) };
   };
   const shortcuts=data.shortcuts.map(x=>validateSite(x));
   while (shortcuts.length < TOTAL_SLOTS) shortcuts.push(null);

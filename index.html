@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="application-version" content="2.4 Preview 3">
+  <meta name="application-version" content="2.4 Preview 4">
   <title>NTPure</title>
   <link rel="stylesheet" href="style.css?v=231final">
   <script src="script.js?v=231final" defer></script>
@@ -54,13 +54,15 @@
 
         <label for="icon-source">Shortcut icon</label>
         <select id="icon-source" class="icon-source-native">
-          <option value="favicon">Website favicon</option>
+          <option value="favicon">Automatic</option>
+          <option value="kiwi">Kiwi</option><option value="google">Google</option><option value="website">Website favicon</option><option value="legacy" hidden>Existing icon URL</option>
           <option value="upload">Upload image</option>
         </select>
         <div class="icon-source-picker" id="icon-source-picker">
-          <button type="button" id="icon-source-trigger" aria-haspopup="listbox" aria-expanded="false">Website favicon</button>
+          <button type="button" id="icon-source-trigger" aria-haspopup="listbox" aria-expanded="false">Automatic</button>
           <div id="icon-source-menu" role="listbox" hidden>
-            <button type="button" role="option" data-source="favicon" aria-selected="true">Website favicon</button>
+            <button type="button" role="option" data-source="favicon" aria-selected="true">Automatic</button>
+            <button type="button" role="option" data-source="kiwi">Kiwi</button><button type="button" role="option" data-source="google">Google</button><button type="button" role="option" data-source="website">Website favicon</button><button type="button" role="option" data-source="legacy" hidden>Existing icon URL</button>
             <button type="button" role="option" data-source="upload" aria-selected="false">Upload image</button>
           </div>
         </div>
