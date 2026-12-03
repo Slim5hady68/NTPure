@@ -96,9 +96,11 @@ NTPure stores your configuration locally using browser storage. Your personal sh
 
 ## Credits
 
-**NTPure v2.4** · **JT26~ai**  
-Icon concept credit: **DrumDestroyer**  
-**d3ward** – Kiwi icon retrieval inspiration.
+- **DrumDestroyer** – Icon concept inspiration.
+- **d3ward** – Kiwi icon retrieval inspiration.
 
 *Minimalist by design. Personalised by you.*
 
+<p align="center">
+  <img src="images/jt26ai-logo.png" alt="JT26~ai" width="80">
+</p>
