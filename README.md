@@ -8,14 +8,17 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 
 ## Screenshots
 
-The screenshots below show an earlier interface; the v2.4 settings have been redesigned.
+<p align="center">
+  <a href="images/readme-full-tiles.webp"><img src="images/readme-full-tiles.webp" alt="Full Tiles homepage" width="48%"></a>
+  <a href="images/readme-grid-layout.webp"><img src="images/readme-grid-layout.webp" alt="Shortcut Grid Layout" width="48%"></a>
+</p>
+<p align="center"><sub>Full Tiles homepage · Shortcut Grid Layout</sub></p>
 
 <p align="center">
-  <a href="images/smoked-glass.png"><img src="images/smoked-glass.png" alt="NTPure Smoked Glass shortcuts" width="30%"></a>
-  <a href="images/settings.png"><img src="images/settings.png" alt="NTPure settings with expandable Shortcut Grid Layout controls" width="30%"></a>
-  <a href="images/shortcut-editor.png"><img src="images/shortcut-editor.png" alt="NTPure shortcut editor" width="30%"></a>
+  <a href="images/readme-general-settings.webp"><img src="images/readme-general-settings.webp" alt="General settings" width="48%"></a>
+  <a href="images/readme-shortcut-editor.webp"><img src="images/readme-shortcut-editor.webp" alt="Shortcut editor" width="48%"></a>
 </p>
-<p align="center"><sub>Smoked Glass icons · Grid layout settings · Shortcut editor (tap an image for full size)</sub></p>
+<p align="center"><sub>General settings · Shortcut editor</sub></p>
 
 ## Features
 
