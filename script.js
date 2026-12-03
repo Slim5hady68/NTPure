@@ -730,7 +730,14 @@ window.addEventListener("storage", event => {
 });
 
 
-function renderDots(){const nav=document.getElementById('page-dots');nav.hidden=preferences.pageCount<=1;nav.replaceChildren();for(let i=0;i<preferences.pageCount;i++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Page '+(i+1));b.setAttribute('aria-current',String(i===activePage));b.onclick=()=>switchPage(i);nav.append(b);}}
+function renderDots(){
+  const nav=document.getElementById('page-dots');
+  const populated=Array.from({length:preferences.pageCount},(_,i)=>i).filter(i=>(i===activePage?sites:allSites.slice(i*18,i*18+18)).some(Boolean));
+  nav.hidden=populated.length<=1;
+  nav.replaceChildren();
+  if(nav.hidden)return;
+  for(const i of populated){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Page '+(i+1));b.setAttribute('aria-current',String(i===activePage));b.onclick=()=>switchPage(i);nav.append(b);}
+}
 function switchPage(i){if(i<0||i>=preferences.pageCount||i===activePage||!modal.hidden)return;activePage=i;sites=allSites.slice(i*18,i*18+18);render();if(editMode)positionEditModeBar();}
 let swipe=null;let swipeBlock=0;
 document.querySelector('main').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.target.closest('button')&&!editMode)swipe={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};});
