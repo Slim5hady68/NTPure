@@ -303,6 +303,7 @@ function loadWebsiteIcon(img, url, failed, refresh=false, source="favicon") {
   const website=url.origin+'/favicon.ico';
   const ns=host==='nsandi.com'||host.endsWith('.nsandi.com');
   let urls=source==='kiwi'?[kiwi]:source==='google'?[google]:source==='website'?[website]:ns?[google,kiwi,website]:[kiwi,google,website];
+  if ((host==='greasyfork.org'||host.endsWith('.greasyfork.org')) && source==='favicon') urls.unshift('./images/greasyfork.svg');
   if(refresh) urls=urls.map(u=>u+(u.includes('?')?'&':'?')+'ntpure_refresh='+Date.now());
   let i=0;
   img.onerror=()=>{if(++i<urls.length)img.src=urls[i];else if(failed)failed();};
@@ -315,6 +316,7 @@ function tileBrand(host) {
   if (matches('reddit.com')) return {bg:'#ff4500', full:true};
   if (matches('bbc.co.uk') || matches('bbc.com')) return {bg:'#ffffff', full:false};
   if (matches('pahe.in') || matches('pahe.ph') || matches('pahe.li') || matches('pahe.ink') || matches('pahe.me')) return {bg:'#ffffff', full:false};
+  if (matches('greasyfork.org')) return {bg:'#000000', full:true};
   if (matches('mobilism.org')) return {bg:'#000000', full:true};
   return null;
 }
@@ -342,7 +344,10 @@ function adaptTile(tile,img,site){
   tile.classList.add('adaptive-tile');
   const brand=site.iconData||site.iconUrl?null:tileBrand(new URL(site.url).hostname);
   function apply(result){
-    tile.style.setProperty('--adaptive-bg',site.tileColor||result.bg);
+    const bg=site.tileColor||result.bg;
+    tile.style.setProperty('--adaptive-bg',bg);
+    const rgb=bg.startsWith('#') ? (bg.length===7 ? bg.slice(1).match(/../g).map(v=>parseInt(v,16)) : []) : (bg.match(/\d+/g)||[]).map(Number);
+    tile.classList.toggle('dark-tile',rgb.length===3 && Math.max(...rgb)<=40);
     img.classList.toggle('tile-inset',!result.full);
   }
   const fallback=brand||{bg:'#ffffff',full:true};
@@ -629,7 +634,7 @@ wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Number(sav
 backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
 clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"});
   if(activePage>=preferences.pageCount){activePage=0;sites=allSites.slice(0,18);}
-  preferences.iconStyle = ["floating","tiles","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating";
+  preferences.iconStyle = saved.iconStyle === "tiles" ? "adaptive" : ["floating","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating";
   applyClockVisibility();
   scheduleClock();
   applyShortcutAppearance();
