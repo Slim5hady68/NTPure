@@ -1,4 +1,4 @@
-/* NTPure Preview 8: retire legacy application caches. No fetch interception. */
+/* NTPure: retire legacy application caches. No fetch interception. */
 'use strict';
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => {
