@@ -98,7 +98,7 @@ NTPure stores your configuration locally using browser storage. Your personal sh
 
 **NTPure v2.4** · **JT26~ai**  
 Icon concept credit: **DrumDestroyer**  
-Thanks to **[d3ward](https://github.com/d3ward)** and **[Next NTP](https://github.com/d3ward/ntp)** for inspiring the improved website icon retrieval.
+**d3ward** – Kiwi icon retrieval inspiration.
 
 *Minimalist by design. Personalised by you.*
 

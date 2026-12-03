@@ -569,4 +569,4 @@ main{touch-action:pan-y}
 /* Preview 7: neutral AMOLED sheet chrome. */
 .settings-sheet{background:#080808;border-top:1px solid #333}.settings-sheet iframe{background:#080808}.sheet-close{color:#aaa}
 
-.sheet-brand{position:absolute;top:0;left:15px;height:34px;display:flex;align-items:center;gap:7px;color:#f2f2f2;font-size:15px;font-weight:600;pointer-events:none}.sheet-brand img{display:block;width:24px;height:24px}
+.sheet-brand{position:absolute;top:0;left:15px;height:34px;display:flex;align-items:center;gap:7px;color:#f2f2f2;font-size:15px;font-weight:600;pointer-events:none}.sheet-brand svg{display:block;width:32px;height:32px}
