@@ -570,9 +570,3 @@ main{touch-action:pan-y}
 .settings-sheet{background:#080808;border-top:1px solid #333}.settings-sheet iframe{background:#080808}.sheet-close{color:#aaa}
 
 .sheet-brand{position:absolute;top:0;left:15px;height:34px;display:flex;align-items:center;gap:7px;color:#f2f2f2;font-size:15px;font-weight:600;pointer-events:none}.sheet-brand svg{display:block;width:32px;height:32px}
-
-/* Smoked Glass artwork refinement: preserve the sphere and soften fallback artwork edges. */
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon > img {border-radius:24%;filter:drop-shadow(0 0 1px #ffffff80) drop-shadow(0 1px 2px #0008);}
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon > img.glass-original-hidden {display:none;}
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon > img.glass-clean-art {border-radius:0;}
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .glass-light-logo > img {background:#e9edf2;padding:3px;border-radius:35%;box-sizing:border-box;}
