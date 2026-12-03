@@ -18,6 +18,9 @@ const iconUpload = document.getElementById("icon-upload");
 const iconPreview = document.getElementById("icon-preview");
 let uploadedIcon = "";
 function validIconUrl(value) { try { const u = new URL(value); return u.protocol === "https:" && u.hostname ? u.href : ""; } catch { return ""; } }
+const tileAuto=document.getElementById("tile-auto"), tileColor=document.getElementById("tile-color");
+tileAuto.addEventListener("change",()=>tileColor.disabled=tileAuto.checked);
+function tileChoice(site){return /^#[0-9a-f]{6}$/i.test(site?.tileColor||"")?{tileColor:site.tileColor}:{};}
 function iconChoice(site) {
   if (site?.iconData && /^data:image\/(png|jpeg|webp);base64,/.test(site.iconData)) return {iconData:site.iconData};
   if (site?.iconUrl && validIconUrl(site.iconUrl)) return {iconUrl:validIconUrl(site.iconUrl)};
@@ -127,7 +130,7 @@ function loadSites() {
           const url = new URL(site.url);
           if (!["https:", "http:"].includes(url.protocol)) return null;
 
-          return { name: site.name, url: url.href, ...iconChoice(site) };
+          return { name: site.name, url: url.href, ...iconChoice(site), ...tileChoice(site) };
         } catch {
           return null;
         }
@@ -176,6 +179,8 @@ function openModal(index = null) {
   urlInput.value = site ? site.url : "";
 
   removeButton.hidden = !site;
+  tileAuto.checked=!site?.tileColor; tileColor.value=site?.tileColor||"#25262b"; tileColor.disabled=tileAuto.checked;
+  document.querySelector(".adaptive-editor").hidden=preferences.iconStyle!=="adaptive";
   uploadedIcon = site?.iconData || "";
   iconUpload.value = "";
 
@@ -258,7 +263,7 @@ form.addEventListener("submit", event => {
     custom = {iconData:uploadedIcon};
   }
   if (editingIndex !== null && iconSource.value === "favicon" && sites[index]?.iconUrl) custom = {iconUrl:sites[index].iconUrl};
-  sites[index] = { name, url, ...custom };
+  sites[index] = { name, url, ...custom, ...(!tileAuto.checked?{tileColor:tileColor.value}:{}) };
   saveSites();
   render();
   closeModal();
@@ -292,6 +297,29 @@ async function getIconUrl(host) {
   return remoteFavicon(host);
 }
 
+// Adaptive tiles: cache small derived metadata, never replace the original icon.
+function adaptTile(tile,img,site){
+  tile.classList.add('adaptive-tile');
+  const source=img.src;
+  const key='ntpure-adaptive-v1:'+ (site.iconData ? (()=>{let h=2166136261;for(let i=0;i<source.length;i++)h=Math.imul(h^source.charCodeAt(i),16777619);return (h>>>0).toString(16)+':'+source.length;})() : source);
+  function apply(m){
+    tile.style.setProperty('--adaptive-bg',site.tileColor||m.bg||'#25262b');
+    if(m.box){const [x,y,w,h]=m.box;const scale=0.88/Math.max(w,h);img.style.width=(scale*100)+'%';img.style.height=(scale*100)+'%';img.style.left=((0.5-(x+w/2)*scale)*100)+'%';img.style.top=((0.5-(y+h/2)*scale)*100)+'%';img.classList.add('adaptive-cropped');}
+  }
+  let cached;try{cached=JSON.parse(localStorage.getItem(key));}catch{}
+  apply(cached||{});if(cached)return;
+  function analyse(image){
+    try{
+      const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d',{willReadFrequently:true});const r=64/Math.max(image.naturalWidth,image.naturalHeight);const w=image.naturalWidth*r,h=image.naturalHeight*r;ctx.drawImage(image,(64-w)/2,(64-h)/2,w,h);const d=ctx.getImageData(0,0,64,64).data;
+      let l=64,t=64,rr=-1,b=-1,light=0,n=0;const edges=new Map();
+      for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4;if(d[i+3]<48)continue;l=Math.min(l,x);t=Math.min(t,y);rr=Math.max(rr,x);b=Math.max(b,y);light+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];n++;if(x<4||x>59||y<4||y>59){const k=[d[i],d[i+1],d[i+2]].map(v=>Math.min(255,Math.round(v/32)*32)).join(',');edges.set(k,(edges.get(k)||0)+1);}}
+      if(!n)return;const edge=[...edges.entries()].sort((a,b)=>b[1]-a[1])[0];const bg=n>3600&&edge&&edge[1]>350?'rgb('+edge[0]+')':light/n<115?'#f1f2f4':'#25262b';const m={bg,box:[l/64,t/64,(rr-l+1)/64,(b-t+1)/64]};apply(m);try{const keys=Object.keys(localStorage).filter(k=>k.startsWith('ntpure-adaptive-v1:'));if(keys.length>=180)localStorage.removeItem(keys[0]);localStorage.setItem(key,JSON.stringify(m));}catch{}
+    }catch{/* Canvas or CORS restrictions: retain the larger original icon. */}
+  }
+  if(site.iconData){if(img.complete&&img.naturalWidth)analyse(img);else img.addEventListener('load',()=>analyse(img),{once:true});}
+  else {const probe=new Image();probe.crossOrigin='anonymous';probe.onload=()=>analyse(probe);probe.onerror=()=>{try{localStorage.setItem(key,JSON.stringify({bg:'#25262b'}));}catch{}};probe.src=source;}
+}
+
 function makeIcon(site) {
   const icon = document.createElement("div");
   icon.className = "icon";
@@ -311,6 +339,7 @@ function makeIcon(site) {
   // if the shortcut was replaced or removed in the meantime.
   if (site.iconData || site.iconUrl) img.src = site.iconData || site.iconUrl;
   else img.src = remoteFavicon(host); // Avoid an unnecessary promise/microtask for each favicon.
+  if(preferences.iconStyle==="adaptive") adaptTile(icon,img,site);
   return icon;
 }
 
@@ -350,10 +379,10 @@ function render() {
       slot.addEventListener("click", () => openModal(i));
     } else {
       slot.dataset.siteUrl = site.url;
-      slot.dataset.iconKey = site.iconData || site.iconUrl || "";
-      const cachedIcon = previousIcons.get(site.url + "|" + (site.iconData || site.iconUrl || ""));
+      slot.dataset.iconKey = (site.iconData || site.iconUrl || "") + "|" + (site.tileColor || "") + "|" + preferences.iconStyle;
+      const cachedIcon = previousIcons.get(site.url + "|" + slot.dataset.iconKey);
       slot.append(cachedIcon || makeIcon(site));
-      previousIcons.delete(site.url + "|" + (site.iconData || site.iconUrl || ""));
+      previousIcons.delete(site.url + "|" + slot.dataset.iconKey);
 
       label.textContent = site.name;
       slot.appendChild(label);
@@ -554,7 +583,7 @@ wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Number(sav
 backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
 clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"});
   if(activePage>=preferences.pageCount){activePage=0;sites=allSites.slice(0,18);}
-  preferences.iconStyle = ["floating","tiles","glass"].includes(saved.iconStyle) ? saved.iconStyle : "floating";
+  preferences.iconStyle = ["floating","tiles","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating";
   applyClockVisibility();
   scheduleClock();
   applyShortcutAppearance();

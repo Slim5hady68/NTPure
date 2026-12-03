@@ -1,6 +1,6 @@
-/* NTPure Web v2.3.1: same-origin app shell and cross-origin favicon caching. */
+/* NTPure Web v2.4 Preview 1: same-origin app shell and cross-origin favicon caching. */
 'use strict';
-const VERSION = 'ntpure-2.3.1-final';
+const VERSION = 'ntpure-2.4-preview1';
 const SHELL_CACHE = VERSION + '-shell';
 const ICON_CACHE = VERSION + '-icons';
 const APP_FILES = ['./', './index.html', './style.css', './script.js', './settings.html', './popup.css', './popup.js', './sheet.js', './settings-ui.js', './wallpaper.js'];

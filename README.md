@@ -1,6 +1,6 @@
 # NTPure — Minimalist Customisable New Tab Page
 
-**Version 2.3.1** · **Authored by JT26~ai**
+**Version 2.4 Preview 1** · **Authored by JT26~ai**
 
 NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites within reach with a flexible shortcut grid, personalised icons and your choice of background. No built-in search bar or unnecessary clutter.
 
@@ -56,6 +56,7 @@ Tap the small cog to open Settings. Choose an icon style:
 | Floating | Clean, borderless icons |
 | Uniform Rounded Tiles | Consistent rounded-square backgrounds |
 | Smoked Glass | Glossy, smoky circular icons with highlights and depth |
+| Adaptive Tiles | Larger icons, automatic or custom backgrounds, and transparent-padding trimming when image access permits |
 
 Use the icon size slider and label visibility setting to customise shortcuts. Individual icons can use website favicons or uploaded PNG, JPG or WebP images.
 
@@ -82,7 +83,7 @@ NTPure stores your configuration locally using browser storage. Your personal sh
 
 ## Credits
 
-**NTPure v2.3.1** · **JT26~ai**  
+**NTPure v2.4 Preview 1** · **JT26~ai**  
 Icon concept credit: **DrumDestroyer**
 
 *Minimalist by design. Personalised by you.*

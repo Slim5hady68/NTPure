@@ -18,7 +18,7 @@ function readPreferences() {
     gridBottomPosition: Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition)>=25 && Number(saved.gridBottomPosition)<=80 ? Number(saved.gridBottomPosition) : 80,
     iconSize: ({small:38,medium:46,large:56}[saved.iconSize] || (Number(saved.iconSize)>=30 && Number(saved.iconSize)<=90 ? Number(saved.iconSize) : 46)),
     showLabels: typeof saved.showLabels === "boolean" ? saved.showLabels : true,
-    iconStyle: ["floating","tiles","glass"].includes(saved.iconStyle) ? saved.iconStyle : "floating",
+    iconStyle: ["floating","tiles","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating",
 pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(saved.pageCount)))) : 1,
 gapX: Number.isFinite(Number(saved.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(saved.gapX)))) : 4,
 gapY: Number.isFinite(Number(saved.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(saved.gapY)))) : 18,
@@ -110,7 +110,7 @@ function validateBackup(data) {
       if (imageUrl.protocol !== "https:") throw new Error("Icon URLs must use HTTPS.");
       custom.iconUrl = imageUrl.href;
     }
-    return { name: site.name.slice(0, 30), url: url.href, ...custom };
+    return { name: site.name.slice(0, 30), url: url.href, ...custom, ...(/^#[0-9a-f]{6}$/i.test(site.tileColor||"")?{tileColor:site.tileColor}:{}) };
   };
   const shortcuts=data.shortcuts.map(x=>validateSite(x));
   while (shortcuts.length < TOTAL_SLOTS) shortcuts.push(null);
@@ -122,7 +122,7 @@ function validateBackup(data) {
     gridBottomPosition: Number.isFinite(Number(raw.gridBottomPosition)) && Number(raw.gridBottomPosition)>=25 && Number(raw.gridBottomPosition)<=80 ? Number(raw.gridBottomPosition) : 80,
     iconSize: ({small:38,medium:46,large:56}[raw.iconSize] || (Number(raw.iconSize)>=30 && Number(raw.iconSize)<=90 ? Number(raw.iconSize) : 46)),
     showLabels: typeof raw.showLabels === "boolean" ? raw.showLabels : true,
-    iconStyle: ["floating","tiles","glass"].includes(raw.iconStyle) ? raw.iconStyle : "floating",
+    iconStyle: ["floating","tiles","glass","adaptive"].includes(raw.iconStyle) ? raw.iconStyle : "floating",
 pageCount: Number.isFinite(Number(raw.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(raw.pageCount)))) : 1,
 gapX: Number.isFinite(Number(raw.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(raw.gapX)))) : 4,
 gapY: Number.isFinite(Number(raw.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(raw.gapY)))) : 18,
