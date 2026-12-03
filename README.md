@@ -40,17 +40,23 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 
 Open [NTPure](https://slim5hady68.github.io/NTPure/) in your browser.
 
-### BareBrowser on Android
+### Using your browser's custom URL setting
 
-1. Install or enable the [Custom New Tab URL extension](https://chromewebstore.google.com/detail/custom-new-tab-url/llpkgglbglhcmccbkihpkeckfdlfbopa).
-2. Set the new tab URL to `https://slim5hady68.github.io/NTPure/`
-3. Save and open a new tab.
+If your browser supports a custom new tab URL, set it to:
 
-Other browsers may provide different ways to configure a custom New Tab Page.
+`https://slim5hady68.github.io/NTPure/`
 
-### Dedicated NTPure extension
+Save and open a new tab. A custom homepage setting alone does not replace the new tab page.
 
-The [NTPure launcher CRX](extension/NTPure-2.3.1.crx) is available for compatible browsers that support direct CRX installation. It loads the current hosted application, so website updates do not require an extension update. Chrome Web Store availability is pending. Alternatively, set NTPure as a custom homepage without an extension; this does not replace the browser’s new tab page.
+### NTPure extension
+
+If your browser does not support a custom new tab URL, or NTPure does not work correctly using that setting, install the dedicated [NTPure v2.4 extension](extension/NTPure-2.4.crx).
+
+1. Download the CRX file.
+2. Install it using your browser's extension installation feature (direct CRX installation must be supported).
+3. Open a new tab. NTPure loads automatically, with no URL or additional configuration required.
+
+The extension is distributed through GitHub and is designed for compatible browsers such as BareBrowser on Android. Standard Chrome may restrict direct CRX installation. Disable any other new tab override before installing. Website updates do not require an extension update.
 
 ## Shortcuts and folders
 
