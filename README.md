@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="images/ntpure-logo.png" alt="NTPure logo" width="96">
+</p>
+
 # NTPure — Minimalist Customisable New Tab Page
 
 **Version 2.4** · **Authored by JT26~ai**
