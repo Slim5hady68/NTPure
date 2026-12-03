@@ -36,7 +36,7 @@ Open [NTPure](https://slim5hady68.github.io/NTPure/) in your browser.
 ### BareBrowser on Android
 
 1. Install or enable the [Custom New Tab URL extension](https://chromewebstore.google.com/detail/custom-new-tab-url/llpkgglbglhcmccbkihpkeckfdlfbopa).
-2. Set the new tab URL to `https://slim5hady68.github.io/NTPure/`.
+2. Set the new tab URL to `https://slim5hady68.github.io/NTPure/`
 3. Save and open a new tab.
 
 Other browsers may provide different ways to configure a custom New Tab Page.
