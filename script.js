@@ -363,6 +363,63 @@ function adaptTile(tile,img,site){
   img.addEventListener('load',loaded);if(img.complete&&img.naturalWidth)loaded();
 }
 
+// Smoked Glass only: remove confidently detected neutral edge backgrounds.
+const glassArtworkCache = new Map();
+function glassArtwork(image) {
+  const c=document.createElement('canvas');
+  const scale=Math.min(1,128/Math.max(image.naturalWidth,image.naturalHeight));
+  c.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  c.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0,c.width,c.height);
+  const w=c.width,h=c.height, pixels=ctx.getImageData(0,0,w,h), d=pixels.data;
+  const corners=[0,w-1,(h-1)*w,h*w-1];
+  const bg=corners.map(p=>[d[p*4],d[p*4+1],d[p*4+2],d[p*4+3]]);
+  const base=bg[0];
+  const neutral=Math.max(...base.slice(0,3))-Math.min(...base.slice(0,3))<24;
+  const close=p=>d[p*4+3]>235 && Math.max(...base.slice(0,3).map((v,i)=>Math.abs(v-d[p*4+i])))<=28;
+  if(neutral && (Math.max(...base.slice(0,3))<45 || Math.min(...base.slice(0,3))>220) && corners.every(close)){
+    const seen=new Uint8Array(w*h), queue=[];
+    function add(p){if(!seen[p]&&close(p)){seen[p]=1;queue.push(p);}}
+    for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+    for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+    for(let i=0;i<queue.length;i++){const p=queue[i],x=p%w,y=Math.floor(p/w);if(x)add(p-1);if(x<w-1)add(p+1);if(y)add(p-w);if(y<h-1)add(p+w);}
+    if(queue.length>w*h*.12 && queue.length<w*h*.88){
+      for(const p of queue)d[p*4+3]=0;
+      ctx.putImageData(pixels,0,0);
+      return c.toDataURL('image/png');
+    }
+  }
+  return null;
+}
+function adaptGlass(icon,img,site){
+  const host=new URL(site.url).hostname;
+  const bbc=/(^|\.)bbc\.(co\.uk|com)$/.test(host);
+  if(bbc&&!site.iconData&&!site.iconUrl)icon.classList.add('glass-light-logo');
+  // User-uploaded artwork is intentionally preserved.
+  if(site.iconData||site.iconUrl)return;
+  function loaded(){
+    const key=img.currentSrc||img.src;
+    if(!key)return;
+    if(!glassArtworkCache.has(key)){
+      const job=new Promise(resolve=>{
+        const probe=new Image();probe.crossOrigin='anonymous';
+        probe.onload=()=>{try{resolve(glassArtwork(probe));}catch{resolve(null);}};
+        probe.onerror=()=>resolve(null);probe.src=key;
+      });
+      if(glassArtworkCache.size>=80)glassArtworkCache.delete(glassArtworkCache.keys().next().value);
+      glassArtworkCache.set(key,job);
+    }
+    glassArtworkCache.get(key).then(src=>{
+      if(!src||(img.currentSrc||img.src)!==key)return;
+      const clean=new Image();clean.alt='';clean.className='glass-clean-art';
+      clean.onload=()=>{if((img.currentSrc||img.src)!==key)return;icon.querySelector('.glass-clean-art')?.remove();icon.append(clean);img.classList.add('glass-original-hidden');};
+      clean.src=src;
+    });
+  }
+  img.addEventListener('load',loaded);if(img.complete&&img.naturalWidth)loaded();
+}
+
 function makeIcon(site) {
   const icon = document.createElement("div");
   icon.className = "icon";
@@ -383,6 +440,7 @@ function makeIcon(site) {
   if (site.iconData || site.iconUrl) img.src = site.iconData || site.iconUrl;
   else loadWebsiteIcon(img,new URL(site.url),img.onerror,iconVersions.has(host),site.iconSource);
   if(preferences.iconStyle==="adaptive") adaptTile(icon,img,site);
+  if(preferences.iconStyle==="glass") adaptGlass(icon,img,site);
   return icon;
 }
 
