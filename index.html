@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="application-version" content="2.4 Preview 1">
+  <meta name="application-version" content="2.4 Preview 2">
   <title>NTPure</title>
   <link rel="stylesheet" href="style.css?v=231final">
   <script src="script.js?v=231final" defer></script>
@@ -69,8 +69,8 @@
           <input id="icon-upload" type="file" accept="image/png,image/jpeg,image/webp">
           <small>Images are resized locally to 96 × 96 pixels for storage and backups.</small>
         </div>
-        <div class="icon-preview-row"><span>Preview</span><img id="icon-preview" alt="Icon preview"></div>
-        <div class="adaptive-editor"><label for="tile-auto"><input type="checkbox" id="tile-auto" checked> Automatic tile background</label><label for="tile-color">Custom tile colour</label><input type="color" id="tile-color" value="#25262b" disabled><small>Used with Adaptive Tiles.</small></div><p class="form-error" id="form-error"></p>
+        <div class="icon-preview-row"><span>Preview</span><button type="button" id="refresh-icon">Refresh icon</button><img id="icon-preview" alt="Icon preview"></div>
+        <div class="adaptive-editor"><label for="tile-auto"><input type="checkbox" id="tile-auto" checked> Automatic tile background</label><label for="tile-color">Custom tile colour</label><input type="color" id="tile-color" value="#25262b" disabled><small>Used with Full Tiles.</small></div><p class="form-error" id="form-error"></p>
 
         <div class="modal-actions">
           <button type="button" class="remove-button"

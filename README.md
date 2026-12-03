@@ -1,6 +1,6 @@
 # NTPure — Minimalist Customisable New Tab Page
 
-**Version 2.4 Preview 1** · **Authored by JT26~ai**
+**Version 2.4 Preview 2** · **Authored by JT26~ai**
 
 NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites within reach with a flexible shortcut grid, personalised icons and your choice of background. No built-in search bar or unnecessary clutter.
 
@@ -19,7 +19,7 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 
 - **Flexible layout:** 4–6 columns, 1–3 rows, up to five swipeable shortcut pages, adjustable spacing and vertical position.
 - **Shortcut folders:** Organise related websites into folders containing up to 24 shortcuts each.
-- **Personalised icons:** Three icon styles, website favicons or uploaded images, adjustable icon size (30–90 px, subject to grid width) and optional labels.
+- **Personalised icons:** Four icon styles, website favicons or uploaded images, adjustable icon size (30–90 px, subject to grid width) and optional labels.
 - **Drag and drop:** Rearrange shortcuts and folders within the grid.
 - **Clock and date:** Optional display with adjustable clock size and colour.
 - **Custom backgrounds:** Choose a solid colour or upload a wallpaper with adjustable darkness, zoom and positioning.
@@ -56,7 +56,7 @@ Tap the small cog to open Settings. Choose an icon style:
 | Floating | Clean, borderless icons |
 | Uniform Rounded Tiles | Consistent rounded-square backgrounds |
 | Smoked Glass | Glossy, smoky circular icons with highlights and depth |
-| Adaptive Tiles | Larger icons, automatic or custom backgrounds, and transparent-padding trimming when image access permits |
+| Full Tiles | Edge-to-edge artwork with optional custom tile backgrounds |
 
 Use the icon size slider and label visibility setting to customise shortcuts. Individual icons can use website favicons or uploaded PNG, JPG or WebP images.
 
@@ -79,11 +79,11 @@ Use the wallpaper darkness slider to improve shortcut visibility. Available brow
 
 Use **Export backup** in Settings to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
 
-NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Google's favicon service. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
+NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
 
 ## Credits
 
-**NTPure v2.4 Preview 1** · **JT26~ai**  
+**NTPure v2.4 Preview 2** · **JT26~ai**  
 Icon concept credit: **DrumDestroyer**
 
 *Minimalist by design. Personalised by you.*

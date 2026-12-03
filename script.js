@@ -28,13 +28,14 @@ function iconChoice(site) {
 }
 function updateIconEditor() {
   document.getElementById("icon-upload-wrap").hidden = iconSource.value !== "upload";
+  document.getElementById("refresh-icon").hidden=iconSource.value!=="favicon";
 
   let preview = "";
   if (iconSource.value === "upload") preview = uploadedIcon;
 
   else { try { preview = remoteFavicon(new URL(normaliseUrl(urlInput.value)).hostname); } catch {} }
   iconPreview.hidden = !preview;
-  if (preview) iconPreview.src = preview;
+  if (preview) { if(iconSource.value === "favicon") { try { loadWebsiteIcon(iconPreview,new URL(normaliseUrl(urlInput.value)).hostname); } catch {} } else { iconPreview.onerror=null; iconPreview.src=preview; } }
 }
 iconSource.addEventListener("change", updateIconEditor);
 // Mirror the real select in a compact dropdown to avoid Android's full-screen picker.
@@ -66,6 +67,7 @@ document.addEventListener("pointerdown",event=>{if(!iconSourcePicker.contains(ev
 iconSourceTrigger.addEventListener("keydown",event=>{if(event.key==="Escape")closeIconSourcePicker();});
 iconSource.addEventListener("change",syncIconSourcePicker);
 syncIconSourcePicker();
+document.getElementById("refresh-icon").addEventListener("click",()=>{try{const host=new URL(normaliseUrl(urlInput.value)).hostname;iconVersions.set(host,Date.now());loadWebsiteIcon(iconPreview,host,null,true);iconPreview.hidden=false;}catch{}});
 
 
 urlInput.addEventListener("input", () => { if(iconSource.value === "favicon") updateIconEditor(); });
@@ -286,38 +288,40 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Favicons are loaded as regular cross-origin images on GitHub Pages.
-function remoteFavicon(host) {
-  return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64";
+// Prefer tile artwork, with Google as a fallback. No privileged requests.
+const iconVersions = new Map();
+function remoteFavicon(host) { return 'https://logos.kiwibrowser.com/' + encodeURIComponent(host.replace(/^www\./i,'')); }
+function loadWebsiteIcon(img, host, failed, refresh=false) {
+  const suffix = refresh ? '?ntpure_refresh='+Date.now() : '';
+  let urls=[remoteFavicon(host)+suffix, 'https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128'+(refresh?'&ntpure_refresh='+Date.now():'')];
+  let i=0;
+  img.onerror=()=>{if(++i<urls.length)img.src=urls[i];else if(failed)failed();};
+  img.src=urls[0];
 }
-
-// Public HTTPS pages cannot fetch Google favicon blobs reliably because of CORS.
-// Use the image endpoint directly; browser HTTP caching still applies.
-async function getIconUrl(host) {
-  return remoteFavicon(host);
-}
-
-// Adaptive tiles: cache small derived metadata, never replace the original icon.
 function adaptTile(tile,img,site){
   tile.classList.add('adaptive-tile');
-  const source=img.src;
-  const key='ntpure-adaptive-v1:'+ (site.iconData ? (()=>{let h=2166136261;for(let i=0;i<source.length;i++)h=Math.imul(h^source.charCodeAt(i),16777619);return (h>>>0).toString(16)+':'+source.length;})() : source);
-  function apply(m){
-    tile.style.setProperty('--adaptive-bg',site.tileColor||m.bg||'#25262b');
-    if(m.box){const [x,y,w,h]=m.box;const scale=0.88/Math.max(w,h);img.style.width=(scale*100)+'%';img.style.height=(scale*100)+'%';img.style.left=((0.5-(x+w/2)*scale)*100)+'%';img.style.top=((0.5-(y+h/2)*scale)*100)+'%';img.classList.add('adaptive-cropped');}
-  }
-  let cached;try{cached=JSON.parse(localStorage.getItem(key));}catch{}
-  apply(cached||{});if(cached)return;
+  tile.style.setProperty('--adaptive-bg',site.tileColor||'#25262b');
   function analyse(image){
-    try{
-      const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d',{willReadFrequently:true});const r=64/Math.max(image.naturalWidth,image.naturalHeight);const w=image.naturalWidth*r,h=image.naturalHeight*r;ctx.drawImage(image,(64-w)/2,(64-h)/2,w,h);const d=ctx.getImageData(0,0,64,64).data;
-      let l=64,t=64,rr=-1,b=-1,light=0,n=0;const edges=new Map();
-      for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4;if(d[i+3]<48)continue;l=Math.min(l,x);t=Math.min(t,y);rr=Math.max(rr,x);b=Math.max(b,y);light+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];n++;if(x<4||x>59||y<4||y>59){const k=[d[i],d[i+1],d[i+2]].map(v=>Math.min(255,Math.round(v/32)*32)).join(',');edges.set(k,(edges.get(k)||0)+1);}}
-      if(!n)return;const edge=[...edges.entries()].sort((a,b)=>b[1]-a[1])[0];const bg=n>3600&&edge&&edge[1]>350?'rgb('+edge[0]+')':light/n<115?'#f1f2f4':'#25262b';const m={bg,box:[l/64,t/64,(rr-l+1)/64,(b-t+1)/64]};apply(m);try{const keys=Object.keys(localStorage).filter(k=>k.startsWith('ntpure-adaptive-v1:'));if(keys.length>=180)localStorage.removeItem(keys[0]);localStorage.setItem(key,JSON.stringify(m));}catch{}
-    }catch{/* Canvas or CORS restrictions: retain the larger original icon. */}
+    try {
+      const c=document.createElement('canvas');c.width=c.height=48;
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(image,0,0,48,48);
+      const d=ctx.getImageData(0,0,48,48).data;
+      let opaque=0;const edges=new Map();
+      for(let y=0;y<48;y++)for(let x=0;x<48;x++){
+        const i=(y*48+x)*4;if(d[i+3]<240)continue;opaque++;
+        if(x<3||x>44||y<3||y>44){const k=[d[i],d[i+1],d[i+2]].map(v=>Math.min(255,Math.round(v/16)*16)).join(',');edges.set(k,(edges.get(k)||0)+1);}
+      }
+      const edge=[...edges.entries()].sort((a,b)=>b[1]-a[1])[0];
+      if(!site.tileColor&&edge&&edge[1]>150)tile.style.setProperty('--adaptive-bg','rgb('+edge[0]+')');
+      if(opaque<1900)img.classList.add('transparent-art');
+    }catch{}
   }
-  if(site.iconData){if(img.complete&&img.naturalWidth)analyse(img);else img.addEventListener('load',()=>analyse(img),{once:true});}
-  else {const probe=new Image();probe.crossOrigin='anonymous';probe.onload=()=>analyse(probe);probe.onerror=()=>{try{localStorage.setItem(key,JSON.stringify({bg:'#25262b'}));}catch{}};probe.src=source;}
+  function loaded(){
+    if(site.iconData){analyse(img);return;}
+    // Avoid repeated cross-origin analysis requests; full artwork fills the tile directly.
+  }
+  img.addEventListener('load',loaded);if(img.complete&&img.naturalWidth)loaded();
 }
 
 function makeIcon(site) {
@@ -338,7 +342,7 @@ function makeIcon(site) {
   // The service worker caches favicon responses where supported. Ignore completion
   // if the shortcut was replaced or removed in the meantime.
   if (site.iconData || site.iconUrl) img.src = site.iconData || site.iconUrl;
-  else img.src = remoteFavicon(host); // Avoid an unnecessary promise/microtask for each favicon.
+  else loadWebsiteIcon(img,host,img.onerror,iconVersions.has(host));
   if(preferences.iconStyle==="adaptive") adaptTile(icon,img,site);
   return icon;
 }
@@ -379,7 +383,7 @@ function render() {
       slot.addEventListener("click", () => openModal(i));
     } else {
       slot.dataset.siteUrl = site.url;
-      slot.dataset.iconKey = (site.iconData || site.iconUrl || "") + "|" + (site.tileColor || "") + "|" + preferences.iconStyle;
+      slot.dataset.iconKey = (site.iconData || site.iconUrl || "") + "|" + (site.tileColor || "") + "|" + preferences.iconStyle + "|" + (site.type!=="folder" ? iconVersions.get(new URL(site.url).hostname)||"" : "");
       const cachedIcon = previousIcons.get(site.url + "|" + slot.dataset.iconKey);
       slot.append(cachedIcon || makeIcon(site));
       previousIcons.delete(site.url + "|" + slot.dataset.iconKey);
