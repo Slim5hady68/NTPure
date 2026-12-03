@@ -298,28 +298,59 @@ function loadWebsiteIcon(img, host, failed, refresh=false) {
   img.onerror=()=>{if(++i<urls.length)img.src=urls[i];else if(failed)failed();};
   img.src=urls[0];
 }
+// Full Tiles: brand defaults work even when remote pixel access is blocked.
+const tileAnalysisCache = new Map();
+function tileBrand(host) {
+  const matches = domain => host === domain || host.endsWith('.' + domain);
+  if (matches('reddit.com')) return {bg:'#ff4500', full:true};
+  if (matches('bbc.co.uk') || matches('bbc.com')) return {bg:'#ffffff', full:false};
+  if (matches('mobilism.org')) return {bg:'#000000', full:true};
+  return null;
+}
+function analyseTileImage(image) {
+  const c=document.createElement('canvas'); c.width=c.height=48;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0,48,48);
+  const d=ctx.getImageData(0,0,48,48).data;
+  let opaque=0, light=0, dark=0; const edges=new Map(), colors=new Map();
+  for(let y=0;y<48;y++)for(let x=0;x<48;x++){
+    const i=(y*48+x)*4;if(d[i+3]<240)continue;opaque++;
+    const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+    if(lum>185)light++; if(lum<75)dark++;
+    const k=[d[i],d[i+1],d[i+2]].map(v=>Math.min(255,Math.round(v/8)*8)).join(',');
+    colors.set(k,(colors.get(k)||0)+1);
+    if(x<4||x>43||y<4||y>43)edges.set(k,(edges.get(k)||0)+1);
+  }
+  const edge=[...edges.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const dominant=[...colors.entries()].sort((a,b)=>b[1]-a[1])[0];
+  if(edge&&edge[1]>180)return {bg:'rgb('+edge[0]+')',full:true};
+  if(opaque>1200&&dominant&&dominant[1]>opaque*.55&&dominant[0].split(',').map(Number).some((v,i,a)=>Math.max(...a)-Math.min(...a)>65))return {bg:'rgb('+dominant[0]+')',full:true};
+  return {bg:light>dark*2?'#25262b':'#ffffff',full:opaque>2150};
+}
 function adaptTile(tile,img,site){
   tile.classList.add('adaptive-tile');
-  tile.style.setProperty('--adaptive-bg',site.tileColor||'#25262b');
-  function analyse(image){
-    try {
-      const c=document.createElement('canvas');c.width=c.height=48;
-      const ctx=c.getContext('2d',{willReadFrequently:true});
-      ctx.drawImage(image,0,0,48,48);
-      const d=ctx.getImageData(0,0,48,48).data;
-      let opaque=0;const edges=new Map();
-      for(let y=0;y<48;y++)for(let x=0;x<48;x++){
-        const i=(y*48+x)*4;if(d[i+3]<240)continue;opaque++;
-        if(x<3||x>44||y<3||y>44){const k=[d[i],d[i+1],d[i+2]].map(v=>Math.min(255,Math.round(v/16)*16)).join(',');edges.set(k,(edges.get(k)||0)+1);}
-      }
-      const edge=[...edges.entries()].sort((a,b)=>b[1]-a[1])[0];
-      if(!site.tileColor&&edge&&edge[1]>150)tile.style.setProperty('--adaptive-bg','rgb('+edge[0]+')');
-      if(opaque<1900)img.classList.add('transparent-art');
-    }catch{}
+  const brand=site.iconData||site.iconUrl?null:tileBrand(new URL(site.url).hostname);
+  function apply(result){
+    tile.style.setProperty('--adaptive-bg',site.tileColor||result.bg);
+    img.classList.toggle('tile-inset',!result.full);
   }
+  const fallback=brand||{bg:'#ffffff',full:true};
+  apply(fallback);
   function loaded(){
-    if(site.iconData){analyse(img);return;}
-    // Avoid repeated cross-origin analysis requests; full artwork fills the tile directly.
+    if(brand)return;
+    const key=img.currentSrc||img.src;
+    if(!key)return;
+    if(!tileAnalysisCache.has(key)){
+      const job=new Promise(resolve=>{
+        if(site.iconData){try{resolve(analyseTileImage(img));}catch{resolve(fallback);}return;}
+        const probe=new Image();probe.crossOrigin='anonymous';
+        probe.onload=()=>{try{resolve(analyseTileImage(probe));}catch{resolve(fallback);}};
+        probe.onerror=()=>resolve(fallback);probe.src=key;
+      });
+      if(tileAnalysisCache.size>=80)tileAnalysisCache.delete(tileAnalysisCache.keys().next().value);
+      tileAnalysisCache.set(key,job);
+    }
+    tileAnalysisCache.get(key).then(result=>{if((img.currentSrc||img.src)===key)apply(result);});
   }
   img.addEventListener('load',loaded);if(img.complete&&img.naturalWidth)loaded();
 }
