@@ -1,82 +1,12 @@
-/* NTPure Web v2.4 Preview 7: same-origin app shell and cross-origin favicon caching. */
+/* NTPure Preview 8: retire legacy application caches. No fetch interception. */
 'use strict';
-const VERSION = 'ntpure-2.4-preview7';
-const SHELL_CACHE = VERSION + '-shell';
-const ICON_CACHE = VERSION + '-icons';
-const APP_FILES = ['./', './index.html', './style.css', './script.js', './settings.html', './popup.css', './popup.js', './sheet.js', './settings-ui.js', './wallpaper.js', './images/greasyfork.svg'];
-const MAX_ICONS = 80;
-
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(APP_FILES.map(file => new Request(new URL(file, self.registration.scope), {cache: "reload"}))))
-    .then(() => self.skipWaiting()));
-});
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => (name.startsWith('ntpam-') || name.startsWith('ntpure-')) && name !== SHELL_CACHE && name !== ICON_CACHE)
-      .map(name => caches.delete(name)));
+    await Promise.allSettled(names.filter(name => /^(ntpure-|ntpam-)/i.test(name)).map(name => caches.delete(name)));
     await self.clients.claim();
+    await self.registration.unregister();
+    // Existing documents can remain open; their next navigation uses the network.
   })());
-});
-
-function isIconRequest(url, request) {
-  return request.destination === 'image' &&
-    url.protocol === 'https:' &&
-    (url.hostname === 'logos.kiwibrowser.com' || ((url.hostname === 'www.google.com' || url.hostname === 't1.gstatic.com') &&
-    (url.pathname.startsWith('/s2/favicons') || url.pathname.startsWith('/faviconV2'))));
-}
-async function cacheIcon(request) {
-  const cache = await caches.open(ICON_CACHE);
-  const stored = await cache.match(request);
-  if (stored) return stored;
-  try {
-    const response = await fetch(request);
-    // Opaque responses are expected for cross-origin <img> requests.
-    if (response.ok || response.type === 'opaque') {
-      await cache.put(request, response.clone()).catch(() => {});
-      const keys = await cache.keys();
-      if (keys.length > MAX_ICONS) await cache.delete(keys[0]);
-    }
-    return response;
-  } catch (error) {
-    if (stored) return stored;
-    throw error;
-  }
-}
-// Network-first for documents; exact versioned asset keys prevent stale matches.
-async function shellResponse(request, event) {
-  const cache = await caches.open(SHELL_CACHE);
-  const url = new URL(request.url);
-  const documentRequest = request.mode === 'navigate' || url.pathname.endsWith('.html');
-  const stored = await cache.match(request);
-  if (!documentRequest && stored) return stored;
-  try {
-    const response = await fetch(request, {cache: 'no-store'});
-    if (response.ok && response.type === 'basic') {
-      await cache.put(request, response.clone()).catch(() => {});
-    }
-    if (response.ok || !stored) return response;
-    return stored;
-  } catch (error) {
-    if (stored) return stored;
-    url.search = '';
-    const fallback = await cache.match(url.href);
-    if (fallback) return fallback;
-    throw error;
-  }
-}
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (isIconRequest(url, request)) {
-    event.respondWith(cacheIcon(request));
-    return;
-  }
-  if (url.origin !== self.location.origin) return;
-  const scope = new URL(self.registration.scope);
-  if (!url.pathname.startsWith(scope.pathname)) return;
-  if (request.mode === 'navigate' || APP_FILES.some(file => new URL(file, scope).pathname === url.pathname)) {
-    event.respondWith(shellResponse(request, event));
-  }
 });

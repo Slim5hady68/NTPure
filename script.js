@@ -286,14 +286,6 @@ removeButton.addEventListener("click", () => {
   closeModal();
 });
 
-// Install a local app-shell and favicon cache for repeat visits.
-// The page remains usable when service workers are unsupported.
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(reg => reg.update().catch(() => {})).catch(() => {});
-  });
-}
-
 // Prefer tile artwork, with Google as a fallback. No privileged requests.
 const iconVersions = new Map();
 function remoteFavicon(host) { return 'https://logos.kiwibrowser.com/' + encodeURIComponent(host.replace(/^www\./i,'')); }
