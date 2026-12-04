@@ -11,7 +11,7 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 ## Screenshots
 
 <p align="center">
-  <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="Full Tiles and Smoke &amp; Glass" width="48%"></a>
+  <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="Smoke &amp; Glass, Full Tiles and Floating Icons" width="48%"></a>
   <a href="images/readme-grid-layout.webp"><img src="images/readme-grid-layout.webp" alt="Shortcut Grid Layout" width="48%"></a>
 </p>
 <p align="center"><sub>Icon style comparison · Shortcut Grid Layout</sub></p>
@@ -98,6 +98,15 @@ Use the wallpaper darkness slider to improve shortcut visibility. Available brow
 Use **Export backup** in Settings to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
 
 NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
+
+## What’s new in v2.6
+
+- Style-aware folder previews.
+- Theme presets: save, apply, rename and delete appearance profiles, including wallpaper. Shortcuts and folders remain unchanged.
+- Live wallpaper dimming preview.
+- Reduced unnecessary grid rebuilding and batched icon cache writes.
+
+Theme presets are stored locally and are not included in JSON backups; export your active appearance before clearing site data.
 
 ## What’s new in v2.5
 

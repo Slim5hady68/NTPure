@@ -293,10 +293,13 @@ function remoteFavicon(host) { return 'https://logos.kiwibrowser.com/' + encodeU
 const ICON_CACHE_KEY='ntpure-icon-cache-v2';
 let iconCache={}; try {iconCache=JSON.parse(localStorage.getItem(ICON_CACHE_KEY)||'{}')||{};}catch{}
 const iconJobs=new Map(), iconTokens=new WeakMap();
+let iconCacheTimer;
+function flushIconCache(){clearTimeout(iconCacheTimer);iconCacheTimer=null;try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));}catch{}}
+window.addEventListener("pagehide",()=>{if(iconCacheTimer)flushIconCache();});
 function saveIcon(key,value){
   iconCache[key]=value;
   const keys=Object.keys(iconCache); while(keys.length>100)delete iconCache[keys.shift()];
-  try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));}catch{ /* Browser quota: retain memory cache. */ }
+  clearTimeout(iconCacheTimer);iconCacheTimer=setTimeout(flushIconCache,180);
 }
 function probeIcon(src){return new Promise(resolve=>{
   const im=new Image(); im.crossOrigin='anonymous';
@@ -396,7 +399,7 @@ function adaptTile(tile,img,site){
 function makeIcon(site) {
   const icon = document.createElement("div");
   icon.className = "icon";
-  if(site.type==="folder"){icon.classList.add("folder-icon");for(const item of site.items.slice(0,4)){const mini=makeIcon(item);icon.append(mini);}if(!site.items.length)icon.textContent="▦";return icon;}
+  if(site.type==="folder"){icon.classList.add("folder-icon");for(const item of site.items.slice(0,4)){const mini=makeIcon(item);mini.classList.add("folder-mini");icon.append(mini);}if(!site.items.length)icon.textContent="▦";return icon;}
   const img = document.createElement("img");
   const host = new URL(site.url).hostname;
   img.alt = "";
@@ -455,9 +458,9 @@ function render() {
 
       slot.addEventListener("click", () => openModal(i));
     } else {
-      slot.dataset.siteUrl = site.url;
+      if(site.type!=="folder")slot.dataset.siteUrl = site.url;
       slot.dataset.iconKey = (site.iconData || site.iconUrl || "") + "|" + (site.tileColor || "") + "|" + (site.iconSource || "") + "|" + preferences.iconStyle + "|" + (site.type!=="folder" ? iconVersions.get(new URL(site.url).hostname)||"" : "");
-      const cachedIcon = previousIcons.get(site.url + "|" + slot.dataset.iconKey);
+      const cachedIcon = site.type==="folder"?null:previousIcons.get(site.url + "|" + slot.dataset.iconKey);
       slot.append(cachedIcon || makeIcon(site));
       previousIcons.delete(site.url + "|" + slot.dataset.iconKey);
 
@@ -641,7 +644,7 @@ const clockDate = document.getElementById("clock-date");
 let preferences = { showClock: true, gridColumns: 4, gridRows: 2, gridBottomPosition: 80, iconSize: "medium", showLabels: true, iconStyle: "floating" };
 
 function loadPreferences() {
-  const oldLayout = `${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconSize}|${preferences.iconStyle}|${preferences.showLabels}`;
+  const oldLayout = `${activePage}|${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconStyle}`;
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch {}
   preferences.showClock = typeof saved.showClock === "boolean" ? saved.showClock : true;
@@ -667,8 +670,8 @@ clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : 
   scheduleClock();
   applyShortcutAppearance();
   applyWallpaper();
-  const newLayout = `${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconSize}|${preferences.iconStyle}|${preferences.showLabels}`;
-  render();
+  const newLayout = `${activePage}|${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconStyle}`;
+  if(oldLayout!==newLayout||!shortcuts.children.length)render();else renderDots();
 }
 function applyShortcutAppearance() {
   document.documentElement.style.setProperty("--ntp-bg",preferences.backgroundColor);
@@ -758,7 +761,7 @@ function applyWallpaper() {
   layer.style.backgroundImage = "none";
 }
 window.applyNtpWallpaper = applyWallpaper;
-window.applyNtpWallpaperDarkness = applyWallpaper;
+window.applyNtpWallpaperDarkness = value => {const shade=document.getElementById("ntpure-wallpaper-shade");if(shade&&Number.isFinite(value))shade.style.backgroundColor=`rgba(0,0,0,${Math.max(0,Math.min(90,value))/100})`;};
 window.addEventListener("storage", event => {
   if(event.key === STORAGE_KEY){loadSites();render();}
   if (event.key === WALLPAPER_KEY) applyWallpaper();

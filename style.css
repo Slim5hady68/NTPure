@@ -555,3 +555,11 @@ main{touch-action:pan-y}
  }
 }
 
+
+/* Style-aware folder previews, without changing individual shortcut styling. */
+.shortcuts[data-icon-style] .slot:not(.empty) > .folder-icon {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;padding:5px;box-sizing:border-box;overflow:hidden;background:#25262b;border:1px solid #727782;border-radius:22%;}
+.shortcuts[data-icon-style] .folder-icon > .folder-mini {width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;box-sizing:border-box;overflow:hidden;outline:none;}
+.shortcuts[data-icon-style="floating"] .slot:not(.empty) > .folder-icon {background:#ffffff0b;border:1px solid #ffffff35;}
+.shortcuts[data-icon-style="glass"] .slot:not(.empty) > .folder-icon {border-radius:50%;padding:7px;background:radial-gradient(circle at 28% 20%,#69727e,#252932 55%,#101116);box-shadow:inset 1px 1px 3px var(--glass-shine,#dce3eb),inset -1px -1px 3px #ffffff55;}
+.shortcuts[data-icon-style="glass"] .folder-mini {border-radius:50%;background:var(--glass-bg,#333943);box-shadow:inset 0 0 2px var(--glass-shine,#dce3eb);}
+.shortcuts[data-icon-style="glass"] .folder-mini img {filter:brightness(calc(1 - var(--glass-smoke,.25)*.85));border-radius:50%;}
