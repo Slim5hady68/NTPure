@@ -290,7 +290,7 @@ removeButton.addEventListener("click", () => {
 const iconVersions = new Map();
 function remoteFavicon(host) { return 'https://logos.kiwibrowser.com/' + encodeURIComponent(host.replace(/^www\./i,'')); }
 // Persistent, bounded icon cache, independent of application updates.
-const ICON_CACHE_KEY='ntpure-icon-cache-v1';
+const ICON_CACHE_KEY='ntpure-icon-cache-v2';
 let iconCache={}; try {iconCache=JSON.parse(localStorage.getItem(ICON_CACHE_KEY)||'{}')||{};}catch{}
 const iconJobs=new Map(), iconTokens=new WeakMap();
 function saveIcon(key,value){
@@ -317,15 +317,16 @@ function loadWebsiteIcon(img,url,failed,refresh=false,source='favicon'){
   const bbc=/(^|\.)bbc\.(co\.uk|com)$/.test(host),ns=/(^|\.)nsandi\.com$/.test(host);
   let urls=source==='kiwi'?[kiwi]:source==='google'?[google]:source==='website'?[website]:bbc?['./images/bbc-icon.svg',google,kiwi,website]:ns?[google,kiwi,website]:[kiwi,google,website];
   if(/(^|\.)greasyfork\.org$/.test(host)&&source==='favicon')urls.unshift('./images/greasyfork.svg');
-  const cached=iconCache[key];
+  const cached=ns&&source==='favicon'?null:iconCache[key];
   if(!refresh&&cached?.src){img.onerror=failed||null;img.src=cached.src;return;}
   if(refresh){delete iconCache[key];try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));}catch{}}
   if(refresh)urls=urls.map(u=>u+(u.includes('?')?'&':'?')+'ntpure_refresh='+Date.now());
   let i=0;img.onerror=()=>{if(iconTokens.get(img)!==token)return;if(++i<urls.length)img.src=urls[i];else failed?.();};img.src=urls[0];
   // Local overrides are already fast and do not need remote probing.
   if(urls[0].startsWith('./'))return;
+  if(ns&&source==='favicon')return; // Preserve v2.4 Google-first identity; do not rank unrelated artwork.
   if(!iconJobs.has(key)||refresh){
-    const job=Promise.all(urls.map(probeIcon)).then(results=>{const best=results.filter(Boolean).sort((a,b)=>b.score-a.score)[0];if(best&&iconJobs.get(key)===job)saveIcon(key,best);return best;});iconJobs.set(key,job);
+    const job=Promise.all(urls.map(probeIcon)).then(results=>{const best=ns&&source==='favicon'?results[0]:results.filter(Boolean).sort((a,b)=>b.score-a.score)[0];if(best&&iconJobs.get(key)===job)saveIcon(key,best);return best;});iconJobs.set(key,job);
     job.finally(()=>{if(iconJobs.get(key)===job)iconJobs.delete(key);});
   }
   iconJobs.get(key).then(best=>{if(best&&iconTokens.get(img)===token){img.onerror=failed||null;img.hidden=false;delete img.parentElement?.dataset.fallback;img.src=best.src;}});
