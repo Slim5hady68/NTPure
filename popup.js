@@ -18,6 +18,8 @@ function readPreferences() {
     gridBottomPosition: Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition)>=25 && Number(saved.gridBottomPosition)<=80 ? Number(saved.gridBottomPosition) : 80,
     iconSize: ({small:38,medium:46,large:56}[saved.iconSize] || (Number(saved.iconSize)>=30 && Number(saved.iconSize)<=90 ? Number(saved.iconSize) : 46)),
     showLabels: typeof saved.showLabels === "boolean" ? saved.showLabels : true,
+    glassSmoke: Math.max(0,Math.min(70,Number(saved.glassSmoke??25)||0)),
+    glassShine: /^#[0-9a-f]{6}$/i.test(saved.glassShine||"") ? saved.glassShine : "#dce3eb",
     iconStyle: saved.iconStyle === "tiles" ? "adaptive" : ["floating","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating",
 pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(saved.pageCount)))) : 1,
 gapX: Number.isFinite(Number(saved.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(saved.gapX)))) : 4,
@@ -122,6 +124,8 @@ function validateBackup(data) {
     gridBottomPosition: Number.isFinite(Number(raw.gridBottomPosition)) && Number(raw.gridBottomPosition)>=25 && Number(raw.gridBottomPosition)<=80 ? Number(raw.gridBottomPosition) : 80,
     iconSize: ({small:38,medium:46,large:56}[raw.iconSize] || (Number(raw.iconSize)>=30 && Number(raw.iconSize)<=90 ? Number(raw.iconSize) : 46)),
     showLabels: typeof raw.showLabels === "boolean" ? raw.showLabels : true,
+    glassSmoke: Math.max(0,Math.min(70,Number(raw.glassSmoke??25)||0)),
+    glassShine: /^#[0-9a-f]{6}$/i.test(raw.glassShine||"") ? raw.glassShine : "#dce3eb",
     iconStyle: raw.iconStyle === "tiles" ? "adaptive" : ["floating","glass","adaptive"].includes(raw.iconStyle) ? raw.iconStyle : "floating",
 pageCount: Number.isFinite(Number(raw.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(raw.pageCount)))) : 1,
 gapX: Number.isFinite(Number(raw.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(raw.gapX)))) : 4,
@@ -158,7 +162,7 @@ backupInput.addEventListener("change", async () => {
     syncIconSize(restored.preferences.iconSize);
     labelsToggle.checked = restored.preferences.showLabels;
     iconStyleSelect.value = restored.preferences.iconStyle;
-    syncAdvanced(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); setStatus("Backup restored successfully.");
+    syncGlass(); syncAdvanced(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); setStatus("Backup restored successfully.");
   } catch (err) { setStatus(err.message || "Could not read that backup file.", true); }
 });
 
@@ -177,3 +181,7 @@ syncAdvanced();
 for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value);});}
 
 document.getElementById("adjust-wallpaper").onclick=()=>{if(parent!==window)parent.postMessage({type:"ntpure-adjust-wallpaper"},location.origin);else setStatus("Open settings from your New Tab page to adjust wallpaper.");};
+
+function syncGlass(){const p=readPreferences();document.getElementById('glass-controls').hidden=p.iconStyle!=='glass';document.getElementById('glassSmoke').value=p.glassSmoke;document.getElementById('glassSmoke-out').textContent=p.glassSmoke+'%';document.getElementById('glassShine').value=p.glassShine;}
+iconStyleSelect.addEventListener('change',syncGlass);syncGlass();
+for(const key of ['glassSmoke','glassShine'])document.getElementById(key).addEventListener('input',e=>{savePreference(key,key==='glassSmoke'?Number(e.target.value):e.target.value);syncGlass();});

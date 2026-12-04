@@ -364,39 +364,6 @@ main {
 /* Icons remain centred in consistently sized touch targets in all modes. */
 .shortcuts[data-icon-style] .icon {display:flex;align-items:center;justify-content:center;}
 
-/* v2.0.2: original smoked-glass spheres; no third-party icon artwork. */
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  border-radius:50%;
-  border:1px solid rgba(222,231,242,.45);
-  background:
-    radial-gradient(ellipse at 29% 20%,rgba(255,255,255,.55) 0%,rgba(255,255,255,.10) 19%,transparent 43%),
-    radial-gradient(ellipse at 72% 82%,rgba(148,170,190,.33),transparent 49%),
-    conic-gradient(from 35deg at 50% 50%,#222a32,#65717b 15%,#171a20 31%,#4a545f 46%,#15181d 62%,#67717b 82%,#222a32);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),inset 0 -5px 8px rgba(0,0,0,.72),0 2px 5px rgba(0,0,0,.5);
-}
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon::before {
-  content:"";position:absolute;inset:3px;border-radius:50%;pointer-events:none;z-index:2;
-  background:linear-gradient(142deg,rgba(255,255,255,.42),transparent 35%,transparent 65%,rgba(255,255,255,.14));
-  box-shadow:inset 2px 3px 4px rgba(255,255,255,.17),inset -3px -3px 5px rgba(0,0,0,.46);
-}
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon::after {
-  content:"";position:absolute;left:16%;top:8%;width:62%;height:27%;z-index:3;pointer-events:none;
-  border-radius:50%;transform:rotate(-18deg);
-  background:linear-gradient(to bottom,rgba(255,255,255,.47),rgba(255,255,255,0));
-}
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon img {position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));}
-
-/* v2.0.1: more dimensional smoked-glass spheres */
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon {
-  border-color:rgba(239,245,255,.64);
-  box-shadow:inset 1px 2px 3px rgba(255,255,255,.48),inset -4px -7px 10px rgba(0,0,0,.83),inset 0 0 0 2px rgba(255,255,255,.12),0 3px 7px rgba(0,0,0,.64),0 0 3px rgba(195,210,230,.20);
-}
-.shortcuts[data-icon-style="glass"] .slot:not(.empty) .icon::after {
-  background:linear-gradient(to bottom,rgba(255,255,255,.72),rgba(255,255,255,.12) 58%,transparent);
-}
 .modal select {width:100%;background:#171717;color:#eee;border:1px solid #393939;border-radius:8px;padding:11px;margin:5px 0 12px;}
 #icon-upload-wrap[hidden],#icon-url-wrap[hidden],#icon-preview[hidden] {display:none!important;}
 #icon-upload-wrap small {display:block;color:#aaa;margin:5px 0 12px;}
@@ -570,3 +537,10 @@ main{touch-action:pan-y}
 .settings-sheet{background:#080808;border-top:1px solid #333}.settings-sheet iframe{background:#080808}.sheet-close{color:#aaa}
 
 .sheet-brand{position:absolute;top:0;left:15px;height:34px;display:flex;align-items:center;gap:7px;color:#f2f2f2;font-size:15px;font-weight:600;pointer-events:none}.sheet-brand svg{display:block;width:32px;height:32px}
+
+/* v2.5: original coloured smoked glass, directional polished rim. */
+.shortcuts[data-icon-style="glass"] .slot:not(.empty) > .icon:not(.folder-icon){position:relative;isolation:isolate;overflow:hidden;border-radius:50%;border:1px solid var(--glass-shine,#dce3eb);background:var(--glass-bg,#333943);box-shadow:inset 0 0 3px #ffffff66,inset 0 -3px 6px #0008,0 2px 4px #0005;}
+.shortcuts[data-icon-style="glass"] .slot:not(.empty) > .icon:not(.folder-icon) > img{width:92%;height:92%;object-fit:contain;position:relative;z-index:1;}
+.shortcuts[data-icon-style="glass"] .slot:not(.empty) > .icon:not(.folder-icon)::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 25% 15%,rgba(220,230,240,calc(var(--glass-smoke,.25)*.65)),transparent 65%),linear-gradient(145deg,transparent 20%,rgba(15,20,27,var(--glass-smoke,.25)) 75%,rgba(0,0,0,calc(var(--glass-smoke,.25)*1.25)));}
+.shortcuts[data-icon-style="glass"] .slot:not(.empty) > .icon:not(.folder-icon)::after{content:"";position:absolute;inset:1px;border-radius:50%;z-index:3;pointer-events:none;border:1px solid transparent;border-top-color:#ffffffbd;border-left-color:var(--glass-shine,#dce3eb);border-bottom-color:var(--glass-shine,#dce3eb);box-shadow:inset 0 1px 2px #ffffff55;}
+.icon[data-fallback]::before{content:attr(data-fallback);position:relative;z-index:4;color:#fff;font-weight:bold;}

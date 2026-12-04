@@ -64,5 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
   area.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)show(dx<0?1:0);},{passive:true});
   document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',measure));
   new MutationObserver(measure).observe(document.getElementById('wallpaper-controls'),{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(measure).observe(document.getElementById('glass-controls'),{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('resize',measure);show(0,false);
 });

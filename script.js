@@ -289,22 +289,46 @@ removeButton.addEventListener("click", () => {
 // Prefer tile artwork, with Google as a fallback. No privileged requests.
 const iconVersions = new Map();
 function remoteFavicon(host) { return 'https://logos.kiwibrowser.com/' + encodeURIComponent(host.replace(/^www\./i,'')); }
-function loadWebsiteIcon(img, url, failed, refresh=false, source="favicon") {
-  const host=url.hostname;
-  if (preferences.iconStyle === "glass" && (!source || source === "favicon")) {
-    img.onerror = failed || null;
-    img.src = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64" + (refresh ? "&ntpure_refresh=" + Date.now() : "");
-    return;
+// Persistent, bounded icon cache, independent of application updates.
+const ICON_CACHE_KEY='ntpure-icon-cache-v1';
+let iconCache={}; try {iconCache=JSON.parse(localStorage.getItem(ICON_CACHE_KEY)||'{}')||{};}catch{}
+const iconJobs=new Map(), iconTokens=new WeakMap();
+function saveIcon(key,value){
+  iconCache[key]=value;
+  const keys=Object.keys(iconCache); while(keys.length>100)delete iconCache[keys.shift()];
+  try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));}catch{ /* Browser quota: retain memory cache. */ }
+}
+function probeIcon(src){return new Promise(resolve=>{
+  const im=new Image(); im.crossOrigin='anonymous';
+  const timer=setTimeout(()=>resolve(null),2500);
+  im.onerror=()=>{clearTimeout(timer);resolve(null);};
+  im.onload=()=>{clearTimeout(timer);try{
+    if(im.naturalWidth<16||im.naturalHeight<16)return resolve(null);
+    const c=document.createElement('canvas'); const scale=Math.min(1,128/Math.max(im.naturalWidth,im.naturalHeight));
+    c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));
+    const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);
+    const data=c.toDataURL('image/png');if(data.length>45000)return resolve(null);
+    resolve({src:data,score:Math.min(im.naturalWidth,im.naturalHeight)});
+  }catch{resolve(null);}};im.src=src;
+});}
+function loadWebsiteIcon(img,url,failed,refresh=false,source='favicon'){
+  const host=url.hostname,key=host+'|'+source,token={};iconTokens.set(img,token);
+  const kiwi=remoteFavicon(host),google='https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128',website=url.origin+'/favicon.ico';
+  const bbc=/(^|\.)bbc\.(co\.uk|com)$/.test(host),ns=/(^|\.)nsandi\.com$/.test(host);
+  let urls=source==='kiwi'?[kiwi]:source==='google'?[google]:source==='website'?[website]:bbc?['./images/bbc-icon.svg',google,kiwi,website]:ns?[google,kiwi,website]:[kiwi,google,website];
+  if(/(^|\.)greasyfork\.org$/.test(host)&&source==='favicon')urls.unshift('./images/greasyfork.svg');
+  const cached=iconCache[key];
+  if(!refresh&&cached?.src){img.onerror=failed||null;img.src=cached.src;return;}
+  if(refresh){delete iconCache[key];try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));}catch{}}
+  if(refresh)urls=urls.map(u=>u+(u.includes('?')?'&':'?')+'ntpure_refresh='+Date.now());
+  let i=0;img.onerror=()=>{if(iconTokens.get(img)!==token)return;if(++i<urls.length)img.src=urls[i];else failed?.();};img.src=urls[0];
+  // Local overrides are already fast and do not need remote probing.
+  if(urls[0].startsWith('./'))return;
+  if(!iconJobs.has(key)||refresh){
+    const job=Promise.all(urls.map(probeIcon)).then(results=>{const best=results.filter(Boolean).sort((a,b)=>b.score-a.score)[0];if(best&&iconJobs.get(key)===job)saveIcon(key,best);return best;});iconJobs.set(key,job);
+    job.finally(()=>{if(iconJobs.get(key)===job)iconJobs.delete(key);});
   }
-  const kiwi=remoteFavicon(host), google='https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128';
-  const website=url.origin+'/favicon.ico';
-  const ns=host==='nsandi.com'||host.endsWith('.nsandi.com');
-  let urls=source==='kiwi'?[kiwi]:source==='google'?[google]:source==='website'?[website]:ns?[google,kiwi,website]:[kiwi,google,website];
-  if ((host==='greasyfork.org'||host.endsWith('.greasyfork.org')) && source==='favicon') urls.unshift('./images/greasyfork.svg');
-  if(refresh) urls=urls.map(u=>u+(u.includes('?')?'&':'?')+'ntpure_refresh='+Date.now());
-  let i=0;
-  img.onerror=()=>{if(++i<urls.length)img.src=urls[i];else if(failed)failed();};
-  img.src=urls[0];
+  iconJobs.get(key).then(best=>{if(best&&iconTokens.get(img)===token){img.onerror=failed||null;img.hidden=false;delete img.parentElement?.dataset.fallback;img.src=best.src;}});
 }
 // Full Tiles: brand defaults work even when remote pixel access is blocked.
 const tileAnalysisCache = new Map();
@@ -379,15 +403,19 @@ function makeIcon(site) {
   img.loading = "eager";
   img.fetchPriority = "auto";
   img.onerror = () => {
-    img.remove();
-    icon.textContent = site.name.charAt(0).toUpperCase();
+    img.hidden=true;
+    icon.dataset.fallback=site.name.charAt(0).toUpperCase();
   };
   icon.appendChild(img);
   // The service worker caches favicon responses where supported. Ignore completion
   // if the shortcut was replaced or removed in the meantime.
   if (site.iconData || site.iconUrl) img.src = site.iconData || site.iconUrl;
-  else loadWebsiteIcon(img,new URL(site.url),img.onerror,iconVersions.has(host),site.iconSource);
+  else loadWebsiteIcon(img,new URL(site.url),img.onerror,false,site.iconSource);
   if(preferences.iconStyle==="adaptive") adaptTile(icon,img,site);
+  if(preferences.iconStyle==='glass'){
+    const brand=tileBrand(host);if(brand)icon.style.setProperty('--glass-bg',brand.bg);
+    img.addEventListener('load',()=>{if(brand)return;try{const result=analyseTileImage(img);icon.style.setProperty('--glass-bg',result.bg);}catch{}});
+  }
   return icon;
 }
 
@@ -632,6 +660,8 @@ backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.bac
 clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"});
   if(activePage>=preferences.pageCount){activePage=0;sites=allSites.slice(0,18);}
   preferences.iconStyle = saved.iconStyle === "tiles" ? "adaptive" : ["floating","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating";
+  preferences.glassSmoke=Math.max(0,Math.min(70,Number(saved.glassSmoke??25)||0));
+  preferences.glassShine=/^#[0-9a-f]{6}$/i.test(saved.glassShine||"")?saved.glassShine:"#dce3eb";
   applyClockVisibility();
   scheduleClock();
   applyShortcutAppearance();
@@ -648,6 +678,8 @@ function applyShortcutAppearance() {
   shortcuts.style.setProperty("--grid-lift", String((80 - preferences.gridBottomPosition) * 0.5) + "vh");
   shortcuts.style.setProperty("--chosen-icon",preferences.iconSize+"px");
   shortcuts.dataset.iconStyle = preferences.iconStyle;
+  shortcuts.style.setProperty("--glass-smoke",preferences.glassSmoke/100);
+  shortcuts.style.setProperty("--glass-shine",preferences.glassShine);
   shortcuts.classList.toggle("hide-labels", !preferences.showLabels);
 }
 
