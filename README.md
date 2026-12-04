@@ -11,10 +11,10 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 ## Screenshots
 
 <p align="center">
-  <a href="images/readme-full-tiles.webp"><img src="images/readme-full-tiles.webp" alt="Full Tiles homepage" width="48%"></a>
+  <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="Full Tiles and Smoke &amp; Glass" width="48%"></a>
   <a href="images/readme-grid-layout.webp"><img src="images/readme-grid-layout.webp" alt="Shortcut Grid Layout" width="48%"></a>
 </p>
-<p align="center"><sub>Full Tiles homepage · Shortcut Grid Layout</sub></p>
+<p align="center"><sub>Icon style comparison · Shortcut Grid Layout</sub></p>
 
 <p align="center">
   <a href="images/readme-general-settings.webp"><img src="images/readme-general-settings.webp" alt="General settings" width="48%"></a>
@@ -32,7 +32,7 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 - **Custom backgrounds:** Choose a solid colour or upload a wallpaper with adjustable darkness, zoom and positioning.
 - **Minimal settings:** A discreet cog opens a two-page, swipeable slide-up settings panel with Shortcuts and General tabs.
 - **Backup and restore:** Save shortcuts, folders, pages, images and preferences to a JSON file.
-- **Local storage and caching:** Your configuration stays in your browser, with normal browser caching for repeat visits.
+- **Local storage and caching:** Your configuration stays in your browser, with persistent favicon caching where browser storage permits and versioned application resources.
 
 ## Getting started
 
@@ -71,8 +71,10 @@ Tap the small cog to open Settings. Choose an icon style:
 | Style | Appearance |
 | --- | --- |
 | Floating | Clean, borderless icons |
-| Smoked Glass | Glossy, smoky circular icons with highlights and depth |
+| Smoke & Glass | Circular smoked glass icons with polished edges, adjustable smoke intensity and custom shine colour |
 | Full Tiles | Full-tile backgrounds, contrast-aware artwork and optional custom tile colours |
+
+When Smoke & Glass is selected, adjust smoke intensity and choose the edge shine colour using the colour picker or manual HEX entry.
 
 Use the icon size slider and label visibility setting to customise shortcuts. Individual icons can use Automatic, Kiwi, Google, the website’s /favicon.ico, or uploaded PNG, JPG or WebP images. The editor previews the selected source before saving.
 
@@ -97,13 +99,13 @@ Use **Export backup** in Settings to save a JSON file containing your shortcuts,
 
 NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
 
-## What’s new in v2.4
+## What’s new in v2.5
 
-- Full Tiles with contrast-aware backgrounds, optional custom colours and fine white outlines on known black tiles.
-- Per-shortcut icon source selection and refresh, plus improved icon retrieval and local Greasy Fork artwork.
-- Redesigned swipeable settings with AMOLED styling, blue action controls and NTPure branding.
-- Shortcut page indicators hidden when fewer than two pages are populated.
-- Retired the legacy service worker to improve update reliability. Offline loading is no longer guaranteed.
+- Redesigned Smoke & Glass icons with fuller circular artwork, smoky shading and polished glass edges.
+- Adjustable smoke intensity and custom edge shine colour, including manual HEX entry.
+- Improved favicon retrieval, BBC icon clarity and persistent icon caching where supported.
+- Versioned application resources to help keep website updates reliable.
+- Existing Full Tiles and Floating styles retained.
 
 ## Credits
 
