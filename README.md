@@ -99,22 +99,16 @@ Use **Export backup** in Settings to save a JSON file containing your shortcuts,
 
 NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
 
-## What’s new in v2.6
+## What’s new?
 
-- Style-aware folder previews.
-- Theme presets: save, apply, rename and delete appearance profiles, including wallpaper. Shortcuts and folders remain unchanged.
-- Live wallpaper dimming preview.
-- Reduced unnecessary grid rebuilding and batched icon cache writes.
+- **Smarter folders:** Miniature icon previews that match your chosen style, with drag and drop to create, organise and manage folders.
+- **Theme presets:** Save, apply, rename and delete your favourite appearances without changing your shortcuts or folders.
+- **Wallpaper dimming:** Adjust wallpaper darkness with a live preview.
+- **Refined Smoke & Glass:** Fuller circular icons, smoky shading, polished edges and adjustable smoke intensity and shine colour, including manual HEX entry.
+- **Improved icons and performance:** Better favicon retrieval, clearer BBC artwork, persistent icon caching where supported, fewer unnecessary grid rebuilds and more efficient cache writes.
+- **Reliable updates:** Versioned application resources help keep website updates current.
 
 Theme presets are stored locally and are not included in JSON backups; export your active appearance before clearing site data.
-
-## What’s new in v2.5
-
-- Redesigned Smoke & Glass icons with fuller circular artwork, smoky shading and polished glass edges.
-- Adjustable smoke intensity and custom edge shine colour, including manual HEX entry.
-- Improved favicon retrieval, BBC icon clarity and persistent icon caching where supported.
-- Versioned application resources to help keep website updates reliable.
-- Existing Full Tiles and Floating styles retained.
 
 ## Credits
 
