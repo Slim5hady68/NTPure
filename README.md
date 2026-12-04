@@ -61,7 +61,7 @@ The extension is distributed through GitHub and is designed for compatible brows
 - **Add:** Tap an empty **+** slot, choose Shortcut, enter a name and URL, then save.
 - **Edit or remove:** Open Settings → **Edit shortcuts**, then tap a shortcut. Tap **Done** when finished.
 - **Rearrange:** Press and hold a shortcut or folder, drag it to another position and release.
-- **Create a folder:** Tap an empty slot, choose Folder and enter a name. Open the folder and use its management controls to add or move shortcuts into it. Empty a folder before deleting it.
+- **Create a folder:** Tap an empty slot, choose Folder and enter a name. Open the folder and use its management controls to add or move shortcuts into it. Empty a folder before deleting it. Alternatively, long-press and drag a shortcut onto a folder or another shortcut, wait for the highlight, then release. Drag within an open folder to reorder, or outside it onto an empty visible grid slot to move out.
 - **Switch pages:** Swipe horizontally or tap the page indicator dots. The dots are hidden when fewer than two pages contain shortcuts or folders; empty pages remain accessible by swiping.
 
 ## Personalise your layout
