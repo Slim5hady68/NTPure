@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.icon-choice-details').forEach(details => {
+  document.querySelectorAll('.icon-choice-details[data-select]').forEach(details => {
     const select = document.getElementById(details.dataset.select);
     const buttons = [...details.querySelectorAll('[data-value]')];
     const sync = () => {
