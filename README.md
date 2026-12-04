@@ -4,8 +4,6 @@
 
 # NTPure — Minimalist Customisable New Tab Page
 
-**Version 2.4** · **Authored by JT26~ai**
-
 NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites within reach with a flexible shortcut grid, personalised icons and your choice of background. No built-in search bar or unnecessary clutter.
 
 **[Open NTPure](https://slim5hady68.github.io/NTPure/)**

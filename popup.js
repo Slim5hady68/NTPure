@@ -182,6 +182,20 @@ for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "
 
 document.getElementById("adjust-wallpaper").onclick=()=>{if(parent!==window)parent.postMessage({type:"ntpure-adjust-wallpaper"},location.origin);else setStatus("Open settings from your New Tab page to adjust wallpaper.");};
 
-function syncGlass(){const p=readPreferences();document.getElementById('glass-controls').hidden=p.iconStyle!=='glass';document.getElementById('glassSmoke').value=p.glassSmoke;document.getElementById('glassSmoke-out').textContent=p.glassSmoke+'%';document.getElementById('glassShine').value=p.glassShine;}
+function syncGlass(){const p=readPreferences();document.getElementById('glass-controls').hidden=p.iconStyle!=='glass';document.getElementById('glassSmoke').value=p.glassSmoke;document.getElementById('glassSmoke-out').textContent=p.glassSmoke+'%';document.getElementById('glassShine').value=p.glassShine;const hex=document.getElementById('glassShineHex');hex.value=p.glassShine.toUpperCase();hex.removeAttribute('aria-invalid');}
 iconStyleSelect.addEventListener('change',syncGlass);syncGlass();
 for(const key of ['glassSmoke','glassShine'])document.getElementById(key).addEventListener('input',e=>{savePreference(key,key==='glassSmoke'?Number(e.target.value):e.target.value);syncGlass();});
+
+const glassHex = document.getElementById('glassShineHex');
+function applyGlassHex(){
+  const value=glassHex.value.trim();
+  if(!/^#?[0-9a-f]{6}$/i.test(value)){glassHex.setAttribute('aria-invalid','true');return false;}
+  const colour=('#'+value.replace(/^#/,'')).toLowerCase();
+  glassHex.removeAttribute('aria-invalid');
+  document.getElementById('glassShine').value=colour;
+  if(readPreferences().glassShine.toLowerCase()!==colour)savePreference('glassShine',colour);
+  return true;
+}
+glassHex.addEventListener('input',applyGlassHex);
+glassHex.addEventListener('blur',()=>{applyGlassHex();syncGlass();});
+glassHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();glassHex.blur();}});
