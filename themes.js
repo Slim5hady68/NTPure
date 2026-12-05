@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id), select=$('theme-select'), name=$('theme-name'), status=$('theme-status');
- const keys=['gridColumns','gridRows','gridBottomPosition','iconSize','showLabels','iconStyle','gapX','gapY','glassSmoke','glassShine','backgroundColor','cogColor','wallZoom','wallX','wallY'];
+ const keys=['gridColumns','gridRows','gridBottomPosition','iconSize','showLabels','iconStyle','gapX','gapY','glassSmoke','glassShine','backgroundColor','cogColor','cogSize','wallZoom','wallX','wallY'];
  // Store large wallpaper snapshots outside the localStorage quota.
  let db, busy=false;
  const open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ntpure-themes',1);r.onupgradeneeded=()=>r.result.createObjectStore('themes',{keyPath:'name'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});

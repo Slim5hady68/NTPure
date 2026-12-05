@@ -30,7 +30,7 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 - **Drag and drop:** Rearrange shortcuts and folders within the grid.
 - **Clock and date:** Optional display with adjustable clock size and colour.
 - **Custom backgrounds:** Choose a solid colour or upload a wallpaper with adjustable darkness, zoom and positioning.
-- **Minimal settings:** A discreet, colour-customisable cog opens a two-page, swipeable slide-up settings panel with Shortcuts and General tabs.
+- **Minimal settings:** A discreet, size- and colour-customisable cog opens a two-page, swipeable slide-up settings panel with Shortcuts and General tabs.
 - **Backup and restore:** Save shortcuts, folders, pages, images and preferences to a JSON file.
 - **Local storage and caching:** Your configuration stays in your browser, with persistent favicon caching where browser storage permits and versioned application resources.
 
@@ -95,13 +95,14 @@ Use the wallpaper darkness slider to improve shortcut visibility. Available brow
 
 ## Backup and privacy
 
-Use **Export backup** in Settings to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
+Use **Export backup** in Settings → Shortcuts to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
 
 NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
 
 ## What’s new?
 
-- **Custom controls:** Settings cog colour with a colour picker and manual HEX entry.
+- **Custom controls:** Settings cog size (12–32 px) plus colour picker and manual HEX entry.
+- **Balanced settings pages:** Backup and restore is at the bottom of Shortcuts, with a more compact General page.
 - **Sense Quick Access:** Optional movable statistics icon and its independent colour control when the compatible Sense extension is installed.
 - **Smarter folders:** Miniature icon previews that match your chosen style, with drag and drop to create, organise and manage folders.
 - **Theme presets:** Save, apply, rename and delete your favourite appearances without changing your shortcuts or folders.

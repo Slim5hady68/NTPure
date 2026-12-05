@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="application-version" content="2.7"><title>NTPure settings</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="application-version" content="2.7.1"><title>NTPure settings</title><style>
 :root{color-scheme:dark;--ink:#e9f3f8;--muted:#a2afb8;--panel:#131c23;--field:#19242c;--line:#3b515e;--accent:#64dfff}
 *{box-sizing:border-box}
 html,body{margin:0;background:#050607;color:var(--ink);font-family:Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -95,7 +95,27 @@ button:disabled{opacity:.45;cursor:default}
 #adjust-wallpaper:disabled{opacity:1;background:#101827;border-color:#34558c;color:#777f8c;cursor:default}
 .wallpaper-upload-label:focus-within{outline:2px solid #729aff;outline-offset:2px}
 .glass-shine-fields{display:flex;align-items:center;gap:6px;flex-shrink:0}.colour-row #glassShineHex{width:88px;box-sizing:border-box;text-align:center;font-size:16px;font-family:monospace}.colour-row #glassShineHex[aria-invalid="true"]{border-color:#e97788} .theme-presets .theme-controls{margin-top:0}.theme-presets .theme-picker{margin:0 0 3px}.theme-presets .theme-picker summary{min-height:48px}.theme-controls{display:grid;gap:7px;margin-top:8px}.theme-controls input,.theme-controls select{min-width:0;width:100%;box-sizing:border-box;background:#101827;color:#eee;border:1px solid #34558c;border-radius:8px;padding:8px;font-size:16px}.theme-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.theme-actions button{margin:0}  .control-colour-fields{display:flex;align-items:center;gap:6px;flex-shrink:0}.colour-row .control-hex{width:88px;box-sizing:border-box;text-align:center;font-size:16px;font-family:monospace}.control-hex[aria-invalid="true"]{border-color:#e97788!important}#sense-control-slot:empty{display:none}
-</style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=27controls1" defer></script><script src="settings-ui.js?v=27controls1" defer></script><script src="wallpaper.js?v=27controls1" defer></script><script src="themes.js?v=27controls1" defer></script></head><body>
+/* Balanced settings pages. Retain the established black and blue palette. */
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.settings-pages .backup .backup-actions button{display:flex;width:100%;margin:0}
+body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
+.backup>p:not(#status){margin:0 0 10px}
+.background-tools{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.background-tools .colour-row{margin:0;gap:6px;font-size:13px}
+.background-tools .colour-row input{flex:none;width:38px}
+.background-tools #adjust-wallpaper{margin:0}
+.clock-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:15px;margin-top:5px}
+.clock-options .wallpaper-dim-label{margin-top:0}
+.clock-options .appearance-range{margin-bottom:0}
+.clock-colour-field{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--muted)}
+.clock-colour-field input{width:44px;height:34px;background:var(--field);border:1px solid #34558c;border-radius:8px;padding:3px}
+#control-colours .colour-row{margin:7px 0}
+#control-colours .wallpaper-dim-label{margin-top:8px}
+#sense-control-slot:not(:empty){border-top:1px solid #242424;margin-top:8px;padding-top:4px}
+#status:empty,#wallpaper-status:empty{display:none}
+#status{margin:5px 0 0}
+@media(max-width:340px){.background-tools{grid-template-columns:1fr 1fr}.background-tools .colour-row label{font-size:12px}}
+</style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=271settings1" defer></script><script src="settings-ui.js?v=271settings1" defer></script><script src="wallpaper.js?v=271settings1" defer></script><script src="themes.js?v=271settings1" defer></script></head><body>
   
   <header>
     <svg width="32" height="32" role="img" aria-label="NTPure" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect x="8" y="8" width="144" height="144" rx="32" fill="#080a0f"/><path d="M43 116 V44 H57 L103 98 V44 H118 V116 H103 L58 62 V116Z" fill="#fff"/><rect x="103" y="44" width="15" height="35" fill="#1755d1"/><circle cx="130" cy="116" r="5" fill="#1755d1"/></svg>
@@ -133,6 +153,15 @@ button:disabled{opacity:.45;cursor:default}
     <p>Choose Edit shortcuts, then tap an icon to change its name, website, or custom image. Tap Done when finished.</p>
     <button type="button" id="edit-shortcuts" class="secondary">Edit shortcuts</button>
   </section>
+<section class="backup">
+    <h2>Backup &amp; restore</h2>
+    <p>Save or restore your shortcuts and appearance.</p>
+    <div class="backup-actions">
+      <button id="export-backup" class="primary">Export backup</button>
+      <button id="choose-backup" class="secondary">Restore backup</button>
+    </div>
+    <input id="backup-file" type="file" accept="application/json,.json" hidden>
+  </section>
 </div><div id="page-general" role="tabpanel" aria-labelledby="tab-general" hidden>  <section class="wallpaper-options">
     <h2>Background</h2>
     <div class="wallpaper-actions">
@@ -140,26 +169,20 @@ button:disabled{opacity:.45;cursor:default}
       <button type="button" id="remove-wallpaper" class="secondary">AMOLED black</button>
     </div>
 
-    <div class="setting-row colour-row"><label for="backgroundColor">Background colour</label><input id="backgroundColor" type="color" value="#000000"></div><button type="button" id="adjust-wallpaper" class="secondary" disabled>Adjust wallpaper</button><div id="wallpaper-controls" hidden>
+    <div class="background-tools"><div class="setting-row colour-row"><label for="backgroundColor">Background colour</label><input id="backgroundColor" type="color" value="#000000"></div><button type="button" id="adjust-wallpaper" class="secondary" disabled>Adjust wallpaper</button></div><div id="wallpaper-controls" hidden>
       <div class="wallpaper-dim-label"><label for="wallpaper-darkness">Wallpaper dimming</label><output id="wallpaper-percent">35%</output></div>
       <input id="wallpaper-darkness" type="range" min="0" max="90" step="5" value="35">
     </div>
     <p id="wallpaper-status" role="status" aria-live="polite"></p>
   </section>
   <section class="theme-presets"><details class="grid-layout-details"><summary><span class="grid-heading"><b>Theme presets</b><small>Save and switch appearances</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="grid-inner theme-controls"><details class="grid-layout-details icon-choice-details theme-picker"><summary><span class="grid-heading"><b>Saved theme</b><small id="theme-selected-label">Choose a saved theme</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="grid-inner" id="theme-choices"></div></details><div hidden><select id="theme-select" aria-label="Saved theme"><option value="">Choose a saved theme</option></select></div><input id="theme-name" maxlength="40" placeholder="Theme name" aria-label="Theme name"><div class="theme-actions"><button id="theme-save" class="secondary">Save current</button><button id="theme-apply" class="secondary">Apply</button><button id="theme-rename" class="secondary">Rename</button><button id="theme-delete" class="secondary">Delete</button></div><small id="theme-status" role="status"></small></div></details></section>
-  <section class="setting-row">
-    <div><strong>Clock and date</strong><small>Show on your New Tab page</small></div>
-    <label class="switch"><input id="show-clock" type="checkbox"><span></span></label>
-  </section>
-  <section class="clock-options"><div class="wallpaper-dim-label"><label for="clockSize">Clock size</label><output id="clockSize-out"></output></div><input class="appearance-range" id="clockSize" type="range" min="24" max="80" value="48"><div class="setting-row colour-row"><label for="clockColor">Clock colour</label><input id="clockColor" type="color" value="#ffffff"></div></section>  <section id="control-colours"><h2>Controls</h2>
+  <section class="clock-section">
+    <div class="setting-row"><div><strong>Clock and date</strong><small>Show on your New Tab page</small></div>
+    <label class="switch"><input id="show-clock" type="checkbox"><span></span></label></div>
+    <div id="clock-options" class="clock-options"><div class="size-field"><div class="wallpaper-dim-label"><label for="clockSize">Clock size</label><output id="clockSize-out"></output></div><input class="appearance-range" id="clockSize" type="range" min="24" max="80" value="48"></div><div class="clock-colour-field"><label for="clockColor">Colour</label><input id="clockColor" type="color" value="#ffffff"></div></div>
+  </section>  <section id="control-colours"><h2>Controls</h2>
 <div class="setting-row colour-row"><label for="cogColor">Settings cog colour</label><div class="control-colour-fields"><input id="cogColor" type="color" value="#a0a0a0"><input id="cogColorHex" class="control-hex" type="text" aria-label="Settings cog HEX colour" value="#A0A0A0" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done"></div></div>
-<div id="sense-control-slot"></div></section><section class="backup">
-    <h2>Backup &amp; restore</h2>
-    <p>Save your shortcuts or restore a previous setup.</p>
-    <button id="export-backup" class="primary">Export backup</button>
-    <button id="choose-backup" class="secondary">Restore backup</button>
-    <input id="backup-file" type="file" accept="application/json,.json" hidden>
-    
-  </section>
-</div></div><p id="status" role="status" aria-live="polite"></p><div class="page-dots" aria-hidden="true"><i></i><i></i></div>  <footer>Version 2.7</footer>
+<div class="wallpaper-dim-label"><label for="cogSize">Settings cog size</label><output id="cogSize-out">12 px</output></div><input class="appearance-range" id="cogSize" type="range" min="12" max="32" step="1" value="12">
+<div id="sense-control-slot"></div></section>
+</div></div><p id="status" role="status" aria-live="polite"></p><div class="page-dots" aria-hidden="true"><i></i><i></i></div>  <footer>Version 2.7.1</footer>
 </body></html>

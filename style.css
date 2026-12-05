@@ -573,3 +573,5 @@ main{touch-action:pan-y}
 
 /* Customizable settings control; default preserves the existing cog. */
 .settings-handle-trigger svg{color:var(--ntp-cog,#a0a0a0)!important;stroke:var(--ntp-cog,#a0a0a0)!important}
+
+.settings-handle-trigger svg{width:var(--ntp-cog-size,12px);height:var(--ntp-cog-size,12px)}

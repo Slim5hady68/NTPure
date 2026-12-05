@@ -30,6 +30,7 @@ wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Number(sav
 wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Number(saved.wallY))) : 50,
 backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
 clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff",
+cogSize: Number.isFinite(Number(saved.cogSize)) ? Math.max(12,Math.min(32,Math.round(Number(saved.cogSize)))) : 12,
 cogColor: /^#[0-9a-f]{6}$/i.test(saved.cogColor || "") ? saved.cogColor : "#a0a0a0"
   };
 }
@@ -42,7 +43,9 @@ function setStatus(message, isError = false) {
   status.classList.toggle("error", isError);
 }
 showClock.checked = readPreferences().showClock;
-showClock.addEventListener("change", () => savePreference("showClock", showClock.checked));
+function syncClockOptions(){document.getElementById('clock-options').hidden=!showClock.checked;}
+showClock.addEventListener("change", () => {savePreference("showClock", showClock.checked);syncClockOptions();});
+syncClockOptions();
 const columnButtons = [...document.querySelectorAll("[data-columns]")];
 function updateColumnButtons(value) {
   columnButtons.forEach(button => {
@@ -137,6 +140,7 @@ wallX: Number.isFinite(Number(raw.wallX)) ? Math.max(0,Math.min(100,Number(raw.w
 wallY: Number.isFinite(Number(raw.wallY)) ? Math.max(0,Math.min(100,Number(raw.wallY))) : 50,
 backgroundColor: /^#[0-9a-f]{6}$/i.test(raw.backgroundColor || "") ? raw.backgroundColor : "#000000",
 clockColor: /^#[0-9a-f]{6}$/i.test(raw.clockColor || "") ? raw.clockColor : "#ffffff",
+cogSize: Number.isFinite(Number(raw.cogSize)) ? Math.max(12,Math.min(32,Math.round(Number(raw.cogSize)))) : 12,
 cogColor: /^#[0-9a-f]{6}$/i.test(raw.cogColor || "") ? raw.cogColor : "#a0a0a0"
   };
   let wallpaper=null;
@@ -178,7 +182,7 @@ document.getElementById('edit-shortcuts').addEventListener('click', () => {
   }
 });
 
-function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}syncCog();}
+function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}syncClockOptions();syncCog();}
 syncAdvanced();
 for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value);});}
 
@@ -202,9 +206,11 @@ glassHex.addEventListener('input',applyGlassHex);
 glassHex.addEventListener('blur',()=>{applyGlassHex();syncGlass();});
 glassHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();glassHex.blur();}});
 
-function syncCog(){const colour=readPreferences().cogColor;document.getElementById('cogColor').value=colour;const hex=document.getElementById('cogColorHex');hex.value=colour.toUpperCase();hex.removeAttribute('aria-invalid');}
+function syncCog(){const prefs=readPreferences();document.getElementById('cogSize').value=prefs.cogSize;document.getElementById('cogSize-out').textContent=prefs.cogSize+' px';const colour=prefs.cogColor;document.getElementById('cogColor').value=colour;const hex=document.getElementById('cogColorHex');hex.value=colour.toUpperCase();hex.removeAttribute('aria-invalid');}
 document.getElementById('cogColor').addEventListener('input',e=>{savePreference('cogColor',e.target.value);syncCog();});
 const cogHex=document.getElementById('cogColorHex');
 function applyCogHex(){const value=cogHex.value.trim();if(!/^#?[0-9a-f]{6}$/i.test(value)){cogHex.setAttribute('aria-invalid','true');return false;}const colour=('#'+value.replace(/^#/,'')).toLowerCase();if(readPreferences().cogColor.toLowerCase()!==colour)savePreference('cogColor',colour);syncCog();return true;}
 cogHex.addEventListener('input',()=>{if(/^#?[0-9a-f]{6}$/i.test(cogHex.value.trim()))applyCogHex();else cogHex.removeAttribute('aria-invalid');});
 cogHex.addEventListener('change',applyCogHex);cogHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(applyCogHex())cogHex.blur();}});
+
+document.getElementById('cogSize').addEventListener('input',e=>{const n=Number(e.target.value);document.getElementById('cogSize-out').textContent=n+' px';savePreference('cogSize',n);});
