@@ -745,11 +745,11 @@ document.addEventListener("visibilitychange", scheduleClock);
 
 // Render the wallpaper as a genuine image, independently of CSS background painting.
 const WALLPAPER_KEY = "ntp-am-wallpaper-v1";
-function applyWallpaper() {
+function applyWallpaper(preview = null) {
   const layer = document.getElementById("wallpaper-layer");
   if (!layer) return;
   let wallpaper = {};
-  try { wallpaper = JSON.parse(localStorage.getItem(WALLPAPER_KEY)) || {}; } catch {}
+  try { wallpaper = preview || JSON.parse(localStorage.getItem(WALLPAPER_KEY)) || {}; } catch {}
   const source = typeof wallpaper.image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(wallpaper.image) ? wallpaper.image : "";
   let photo = document.getElementById("ntpure-wallpaper-photo");
   if (!photo) {
@@ -847,7 +847,7 @@ function paintWallpaperCrop(photo,p){
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const photo=()=>document.getElementById('ntpure-wallpaper-photo');
  const range=document.getElementById('wall-zoom'),dim=document.getElementById('wall-dim'),dimOut=document.getElementById('wall-dim-out');
- let draftDarkness=35;
+ let draftDarkness=35, pendingImage=null, starting=false;
  function readWallpaper(){try{return JSON.parse(localStorage.getItem(WALLPAPER_KEY))||{};}catch{return {};}}
  const paint=()=>{paintWallpaperCrop(photo(),draft);range.value=draft.wallZoom;dim.value=draftDarkness;dimOut.textContent=draftDarkness+'%';window.applyNtpWallpaperDarkness(draftDarkness);};
  function snapshot(){const a=[...points.values()];if(!a.length)return;const g=wallpaperGeometry(photo(),draft);if(!g)return;const x=a.length===2?(a[0].x+a[1].x)/2:a[0].x,y=a.length===2?(a[0].y+a[1].y)/2:a[0].y;base={...draft,g,x,y,dist:a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
@@ -855,7 +855,23 @@ function paintWallpaperCrop(photo,p){
  draft.wallZoom=clamp(base.wallZoom*(base.dist&&dist?dist/base.dist:1),base.g.min,300);const g=wallpaperGeometry(photo(),draft);if(!g)return;
  const left=x-(base.x-base.g.x)*g.width/base.g.width,top=y-(base.y-base.g.y)*g.height/base.g.height;
  draft.wallX=Math.abs(g.w-g.width)<0.01?50:clamp(left/(g.w-g.width)*100,0,100);draft.wallY=Math.abs(g.h-g.height)<0.01?50:clamp(top/(g.h-g.height)*100,0,100);paint();}
- window.startWallpaperAdjust=async()=>{applyWallpaper();const img=photo();if(!img?.getAttribute('src'))return false;try{await img.decode();}catch{if(!img.naturalWidth)return false;}draft={wallZoom:preferences.wallZoom,wallX:preferences.wallX,wallY:preferences.wallY};draftDarkness=clamp(Number(readWallpaper().darkness??35)||0,0,90);const g=wallpaperGeometry(img,draft);if(!g)return false;draft.wallZoom=clamp(draft.wallZoom,g.min,300);range.min=g.min;points.clear();base=null;overlay.hidden=false;paint();document.getElementById('wall-adjust-error').textContent='';return true;};
+ window.startWallpaperAdjust=async(image=null)=>{
+  if(starting||!overlay.hidden)return false;
+  if(image!==null&&(typeof image!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(image)))return false;
+  starting=true;
+  try{
+   const saved=readWallpaper();
+   pendingImage=image;
+   draftDarkness=clamp(Number(saved.darkness??35)||0,0,90);
+   applyWallpaper(image===null?null:{image,darkness:draftDarkness});
+   const img=photo();if(!img?.getAttribute('src'))throw Error('No wallpaper');
+   try{await img.decode();}catch{if(!img.naturalWidth)throw Error('Image unavailable');}
+   draft={wallZoom:preferences.wallZoom,wallX:preferences.wallX,wallY:preferences.wallY};
+   const g=wallpaperGeometry(img,draft);if(!g)throw Error('Image unavailable');
+   draft.wallZoom=clamp(draft.wallZoom,g.min,300);range.min=g.min;points.clear();base=null;overlay.hidden=false;
+   paint();document.getElementById('wall-adjust-error').textContent='';return true;
+  }catch{pendingImage=null;draft=null;applyWallpaper();return false;}finally{starting=false;}
+ };
  // Touch events with non-passive handlers prevent native browser pinch/scroll.
  function touches(e){if(e.target.closest('.wall-adjust-tools'))return;e.preventDefault();points.clear();for(const t of Array.from(e.touches).slice(0,2))points.set(t.identifier,{x:t.clientX,y:t.clientY});if(e.type==='touchmove')move();else snapshot();}
  for(const type of ['touchstart','touchmove','touchend','touchcancel'])overlay.addEventListener(type,touches,{passive:false});
@@ -864,19 +880,39 @@ function paintWallpaperCrop(photo,p){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(type,e=>{if(e.pointerType!=='touch'&&points.delete(e.pointerId))snapshot();});
  range.oninput=()=>{if(draft){draft.wallZoom=Number(range.value);paint();}};
  dim.oninput=()=>{if(draft){draftDarkness=clamp(Number(dim.value),0,90);dimOut.textContent=draftDarkness+'%';window.applyNtpWallpaperDarkness(draftDarkness);}};
- function close(){overlay.hidden=true;points.clear();base=null;draft=null;applyWallpaper();}
- document.getElementById('wall-cancel').onclick=close;
+ function close(saved=false){
+  const wasUpload=pendingImage!==null;
+  overlay.hidden=true;points.clear();base=null;draft=null;pendingImage=null;applyWallpaper();
+  if(wasUpload)document.getElementById('settings-frame')?.contentWindow?.postMessage({type:'ntpure-wallpaper-result',status:saved?'saved':'cancelled'},location.origin);
+ }
+ // Write the original image first; downsample only if the browser quota rejects it.
+ function persistNewWallpaper(wallpaper){
+  try{localStorage.setItem(WALLPAPER_KEY,JSON.stringify(wallpaper));return;}catch{}
+  const img=photo();
+  for(const max of [1920,1280,960,640]){
+   const ratio=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+   const ctx=canvas.getContext('2d');if(!ctx)break;
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const resized=canvas.toDataURL('image/jpeg',0.85);
+   if(!resized.startsWith('data:image/jpeg;base64,'))break;
+   try{localStorage.setItem(WALLPAPER_KEY,JSON.stringify({...wallpaper,image:resized}));return;}catch{}
+  }
+  throw Error('Not enough storage for wallpaper');
+ }
+ document.getElementById('wall-cancel').onclick=()=>close();
  document.getElementById('wall-reset').onclick=()=>{draft={wallZoom:100,wallX:50,wallY:50};draftDarkness=35;paint();};
  document.getElementById('wall-fit').onclick=()=>{draft={wallZoom:Number(range.min),wallX:50,wallY:50};paint();};
  document.getElementById('wall-save').onclick=()=>{
   if(!draft)return;
   try{
    const raw=localStorage.getItem(SETTINGS_KEY),saved=JSON.parse(raw||'{}'),wallpaper=readWallpaper();
-   if(!wallpaper.image)throw Error('Wallpaper unavailable');
+   if(pendingImage===null&&!wallpaper.image)throw Error('Wallpaper unavailable');
    localStorage.setItem(SETTINGS_KEY,JSON.stringify({...saved,...draft}));
-   try{if(Number(wallpaper.darkness??35)!==draftDarkness)localStorage.setItem(WALLPAPER_KEY,JSON.stringify({...wallpaper,darkness:draftDarkness}));}
+   try{if(pendingImage!==null)persistNewWallpaper({image:pendingImage,darkness:draftDarkness});else if(Number(wallpaper.darkness??35)!==draftDarkness)localStorage.setItem(WALLPAPER_KEY,JSON.stringify({...wallpaper,darkness:draftDarkness}));}
    catch(e){if(raw===null)localStorage.removeItem(SETTINGS_KEY);else localStorage.setItem(SETTINGS_KEY,raw);throw e;}
-   Object.assign(preferences,draft);close();
+   Object.assign(preferences,draft);close(true);
   }catch{document.getElementById('wall-adjust-error').textContent='Unable to save wallpaper adjustment.';}
  };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});

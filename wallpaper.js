@@ -8,7 +8,11 @@ let state={image:'',darkness:35};
 try {const stored=JSON.parse(localStorage.getItem(KEY));if(stored && typeof stored==='object')state={image:typeof stored.image==='string'?stored.image:'',darkness:Number.isFinite(Number(stored.darkness))?Math.max(0,Math.min(90,Number(stored.darkness))):35};}catch{}
 const update=()=>{document.getElementById("adjust-wallpaper").disabled=!state.image;};
 function persist() {try {if(state.image)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY);window.parent.postMessage({type:'ntpam-wallpaper-updated'},location.origin);status.textContent='Background saved.';return true;}catch{status.textContent='Not enough browser storage. Try a smaller wallpaper or export a backup.';return false;}}
-function openAdjustment(){if(parent!==window)parent.postMessage({type:"ntpure-adjust-wallpaper"},location.origin);}
+function openAdjustment(image){if(parent!==window){parent.postMessage({type:"ntpure-preview-wallpaper",image},location.origin);return true;}status.textContent='Open settings from your New Tab page to preview and save wallpaper.';return false;}
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='ntpure-wallpaper-result')return;
+ syncWallpaper();status.textContent=e.data.status==='saved'?'Wallpaper saved.':e.data.status==='cancelled'?'Wallpaper change cancelled.':'Unable to preview this wallpaper.';
+});
 function syncWallpaper(){try{state=JSON.parse(localStorage.getItem(KEY))||{image:"",darkness:35};}catch{}update();}
 window.addEventListener("ntpure-wallpaper-restored",syncWallpaper);
 window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null)syncWallpaper();});
@@ -37,31 +41,9 @@ fileInput.addEventListener('change',async()=>{
    test.src=data;
   });
   if(!dimensions[0]||!dimensions[1])throw Error('Photo has no visible dimensions.');
-  const previous=state.image;
-  state.image=data;
-  if(!persist()){
-   state.image=previous;
-   // Larger originals may exceed browser storage. Resize only when necessary.
-   const photo=new Image();
-   await new Promise((resolve,reject)=>{photo.onload=resolve;photo.onerror=reject;photo.src=data;});
-   for(const max of [1920,1280,960,640]){
-    const ratio=Math.min(1,max/Math.max(photo.naturalWidth,photo.naturalHeight));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(photo.naturalWidth*ratio));
-    canvas.height=Math.max(1,Math.round(photo.naturalHeight*ratio));
-    const ctx=canvas.getContext('2d');
-    if(!ctx)throw Error('Image resizing is unavailable. Try a smaller photo.');
-    ctx.drawImage(photo,0,0,canvas.width,canvas.height);
-    const resized=canvas.toDataURL('image/jpeg',0.85);
-    if(!resized.startsWith('data:image/jpeg;base64,'))throw Error('Image resizing is unavailable. Try a smaller photo.');
-    state.image=resized;
-    if(persist()){update();status.textContent='Wallpaper saved ('+canvas.width+' × '+canvas.height+').';openAdjustment();return;}
-    state.image=previous;
-   }
-   return;
-  }
-  update();
-  status.textContent='Wallpaper saved ('+dimensions.join(' × ')+').';openAdjustment();
+  // Keep the original in memory until the editor explicitly saves.
+  if(openAdjustment(data))status.textContent='Previewing wallpaper…';
+
  }catch(e){status.textContent='Upload failed: '+(e?.message||'Unable to read this photo.');}
 });
 remove.addEventListener('click' ,()=>{state.image='';persist();update();});

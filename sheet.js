@@ -26,6 +26,12 @@
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== document.getElementById('settings-frame').contentWindow) return;
     if (event.data?.type === 'ntpure-adjust-wallpaper') {window.startWallpaperAdjust?.().then(ok=>{if(ok)setOpen(false);});}
+    if (event.data?.type === 'ntpure-preview-wallpaper' && typeof event.data.image==='string') {
+      window.startWallpaperAdjust?.(event.data.image).then(ok=>{
+        if(ok)setOpen(false);
+        else event.source.postMessage({type:'ntpure-wallpaper-result',status:'error'},location.origin);
+      });
+    }
     if (event.data?.type === 'ntpam-edit-shortcuts') setOpen(false);
     if (event.data?.type === 'ntpam-wallpaper-updated') {
       window.applyNtpWallpaper?.();
