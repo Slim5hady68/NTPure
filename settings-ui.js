@@ -65,5 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',measure));
   new MutationObserver(measure).observe(document.getElementById('wallpaper-controls'),{attributes:true,attributeFilter:['hidden']});
   new MutationObserver(measure).observe(document.getElementById('glass-controls'),{attributes:true,attributeFilter:['hidden']});
+  const senseSlot=document.getElementById('sense-control-slot');
+  if(senseSlot)new MutationObserver(measure).observe(senseSlot,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   window.addEventListener('resize',measure);show(0,false);
 });

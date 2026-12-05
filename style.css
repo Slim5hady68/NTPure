@@ -570,3 +570,6 @@ main{touch-action:pan-y}
 .folder-drag-ghost{position:fixed!important;z-index:10001;pointer-events:none;transform:translate(-50%,-50%);width:54px!important;height:54px!important;opacity:.9;}
 #folder-overlay.folder-drag-out{background:transparent;backdrop-filter:none;}
 #folder-overlay.folder-drag-out .folder-panel{opacity:0;}
+
+/* Customizable settings control; default preserves the existing cog. */
+.settings-handle-trigger svg{color:var(--ntp-cog,#a0a0a0)!important;stroke:var(--ntp-cog,#a0a0a0)!important}

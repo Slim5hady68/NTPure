@@ -30,7 +30,7 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 - **Drag and drop:** Rearrange shortcuts and folders within the grid.
 - **Clock and date:** Optional display with adjustable clock size and colour.
 - **Custom backgrounds:** Choose a solid colour or upload a wallpaper with adjustable darkness, zoom and positioning.
-- **Minimal settings:** A discreet cog opens a two-page, swipeable slide-up settings panel with Shortcuts and General tabs.
+- **Minimal settings:** A discreet, colour-customisable cog opens a two-page, swipeable slide-up settings panel with Shortcuts and General tabs.
 - **Backup and restore:** Save shortcuts, folders, pages, images and preferences to a JSON file.
 - **Local storage and caching:** Your configuration stays in your browser, with persistent favicon caching where browser storage permits and versioned application resources.
 
@@ -101,6 +101,8 @@ NTPure stores your configuration locally using browser storage. Your personal sh
 
 ## What’s new?
 
+- **Custom controls:** Settings cog colour with a colour picker and manual HEX entry.
+- **Sense Quick Access:** Optional movable statistics icon and its independent colour control when the compatible Sense extension is installed.
 - **Smarter folders:** Miniature icon previews that match your chosen style, with drag and drop to create, organise and manage folders.
 - **Theme presets:** Save, apply, rename and delete your favourite appearances without changing your shortcuts or folders.
 - **Wallpaper dimming:** Adjust wallpaper darkness with a live preview.

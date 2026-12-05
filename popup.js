@@ -29,7 +29,8 @@ wallZoom: Number.isFinite(Number(saved.wallZoom)) ? Math.max(0.000001,Math.min(3
 wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Number(saved.wallX))) : 50,
 wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Number(saved.wallY))) : 50,
 backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
-clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"
+clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff",
+cogColor: /^#[0-9a-f]{6}$/i.test(saved.cogColor || "") ? saved.cogColor : "#a0a0a0"
   };
 }
 function savePreference(key, value) {
@@ -135,7 +136,8 @@ wallZoom: Number.isFinite(Number(raw.wallZoom)) ? Math.max(0.000001,Math.min(300
 wallX: Number.isFinite(Number(raw.wallX)) ? Math.max(0,Math.min(100,Number(raw.wallX))) : 50,
 wallY: Number.isFinite(Number(raw.wallY)) ? Math.max(0,Math.min(100,Number(raw.wallY))) : 50,
 backgroundColor: /^#[0-9a-f]{6}$/i.test(raw.backgroundColor || "") ? raw.backgroundColor : "#000000",
-clockColor: /^#[0-9a-f]{6}$/i.test(raw.clockColor || "") ? raw.clockColor : "#ffffff"
+clockColor: /^#[0-9a-f]{6}$/i.test(raw.clockColor || "") ? raw.clockColor : "#ffffff",
+cogColor: /^#[0-9a-f]{6}$/i.test(raw.cogColor || "") ? raw.cogColor : "#a0a0a0"
   };
   let wallpaper=null;
   if (data.wallpaper != null) {
@@ -176,7 +178,7 @@ document.getElementById('edit-shortcuts').addEventListener('click', () => {
   }
 });
 
-function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}}
+function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}syncCog();}
 syncAdvanced();
 for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value);});}
 
@@ -199,3 +201,10 @@ function applyGlassHex(){
 glassHex.addEventListener('input',applyGlassHex);
 glassHex.addEventListener('blur',()=>{applyGlassHex();syncGlass();});
 glassHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();glassHex.blur();}});
+
+function syncCog(){const colour=readPreferences().cogColor;document.getElementById('cogColor').value=colour;const hex=document.getElementById('cogColorHex');hex.value=colour.toUpperCase();hex.removeAttribute('aria-invalid');}
+document.getElementById('cogColor').addEventListener('input',e=>{savePreference('cogColor',e.target.value);syncCog();});
+const cogHex=document.getElementById('cogColorHex');
+function applyCogHex(){const value=cogHex.value.trim();if(!/^#?[0-9a-f]{6}$/i.test(value)){cogHex.setAttribute('aria-invalid','true');return false;}const colour=('#'+value.replace(/^#/,'')).toLowerCase();if(readPreferences().cogColor.toLowerCase()!==colour)savePreference('cogColor',colour);syncCog();return true;}
+cogHex.addEventListener('input',()=>{if(/^#?[0-9a-f]{6}$/i.test(cogHex.value.trim()))applyCogHex();else cogHex.removeAttribute('aria-invalid');});
+cogHex.addEventListener('change',applyCogHex);cogHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(applyCogHex())cogHex.blur();}});

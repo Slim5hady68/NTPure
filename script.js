@@ -678,7 +678,8 @@ wallZoom: Number.isFinite(Number(saved.wallZoom)) ? Math.max(0.000001,Math.min(3
 wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Number(saved.wallX))) : 50,
 wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Number(saved.wallY))) : 50,
 backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
-clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff"});
+clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff",
+cogColor: /^#[0-9a-f]{6}$/i.test(saved.cogColor || "") ? saved.cogColor : "#a0a0a0"});
   if(activePage>=preferences.pageCount){activePage=0;sites=allSites.slice(0,18);}
   preferences.iconStyle = saved.iconStyle === "tiles" ? "adaptive" : ["floating","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating";
   preferences.glassSmoke=Math.max(0,Math.min(70,Number(saved.glassSmoke??25)||0));
@@ -692,6 +693,7 @@ clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : 
 }
 function applyShortcutAppearance() {
   document.documentElement.style.setProperty("--ntp-bg",preferences.backgroundColor);
+  document.documentElement.style.setProperty("--ntp-cog",preferences.cogColor);
   shortcuts.style.setProperty("--gap-x",preferences.gapX+"px");
   shortcuts.style.setProperty("--gap-y",preferences.gapY+"px");
   clockTime.style.fontSize=preferences.clockSize+"px"; clockPanel.style.color=preferences.clockColor; clockTime.style.color=preferences.clockColor; clockDate.style.color=preferences.clockColor;

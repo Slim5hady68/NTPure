@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="application-version" content="2.6"><title>NTPure settings</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="application-version" content="2.7"><title>NTPure settings</title><style>
 :root{color-scheme:dark;--ink:#e9f3f8;--muted:#a2afb8;--panel:#131c23;--field:#19242c;--line:#3b515e;--accent:#64dfff}
 *{box-sizing:border-box}
 html,body{margin:0;background:#050607;color:var(--ink);font-family:Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -94,7 +94,8 @@ html,body{background:#080808}header,section{border-color:#242424}.brand-mark{bac
 button:disabled{opacity:.45;cursor:default}
 #adjust-wallpaper:disabled{opacity:1;background:#101827;border-color:#34558c;color:#777f8c;cursor:default}
 .wallpaper-upload-label:focus-within{outline:2px solid #729aff;outline-offset:2px}
-.glass-shine-fields{display:flex;align-items:center;gap:6px;flex-shrink:0}.colour-row #glassShineHex{width:88px;box-sizing:border-box;text-align:center;font-size:16px;font-family:monospace}.colour-row #glassShineHex[aria-invalid="true"]{border-color:#e97788} .theme-presets .theme-controls{margin-top:0}.theme-presets .theme-picker{margin:0 0 3px}.theme-presets .theme-picker summary{min-height:48px}.theme-controls{display:grid;gap:7px;margin-top:8px}.theme-controls input,.theme-controls select{min-width:0;width:100%;box-sizing:border-box;background:#101827;color:#eee;border:1px solid #34558c;border-radius:8px;padding:8px;font-size:16px}.theme-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.theme-actions button{margin:0} </style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=26fix1" defer></script><script src="settings-ui.js?v=26fix1" defer></script><script src="wallpaper.js?v=26fix1" defer></script><script src="themes.js?v=26fix1" defer></script></head><body>
+.glass-shine-fields{display:flex;align-items:center;gap:6px;flex-shrink:0}.colour-row #glassShineHex{width:88px;box-sizing:border-box;text-align:center;font-size:16px;font-family:monospace}.colour-row #glassShineHex[aria-invalid="true"]{border-color:#e97788} .theme-presets .theme-controls{margin-top:0}.theme-presets .theme-picker{margin:0 0 3px}.theme-presets .theme-picker summary{min-height:48px}.theme-controls{display:grid;gap:7px;margin-top:8px}.theme-controls input,.theme-controls select{min-width:0;width:100%;box-sizing:border-box;background:#101827;color:#eee;border:1px solid #34558c;border-radius:8px;padding:8px;font-size:16px}.theme-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.theme-actions button{margin:0}  .control-colour-fields{display:flex;align-items:center;gap:6px;flex-shrink:0}.colour-row .control-hex{width:88px;box-sizing:border-box;text-align:center;font-size:16px;font-family:monospace}.control-hex[aria-invalid="true"]{border-color:#e97788!important}#sense-control-slot:empty{display:none}
+</style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=27controls1" defer></script><script src="settings-ui.js?v=27controls1" defer></script><script src="wallpaper.js?v=27controls1" defer></script><script src="themes.js?v=27controls1" defer></script></head><body>
   
   <header>
     <svg width="32" height="32" role="img" aria-label="NTPure" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect x="8" y="8" width="144" height="144" rx="32" fill="#080a0f"/><path d="M43 116 V44 H57 L103 98 V44 H118 V116 H103 L58 62 V116Z" fill="#fff"/><rect x="103" y="44" width="15" height="35" fill="#1755d1"/><circle cx="130" cy="116" r="5" fill="#1755d1"/></svg>
@@ -150,7 +151,9 @@ button:disabled{opacity:.45;cursor:default}
     <div><strong>Clock and date</strong><small>Show on your New Tab page</small></div>
     <label class="switch"><input id="show-clock" type="checkbox"><span></span></label>
   </section>
-  <section class="clock-options"><div class="wallpaper-dim-label"><label for="clockSize">Clock size</label><output id="clockSize-out"></output></div><input class="appearance-range" id="clockSize" type="range" min="24" max="80" value="48"><div class="setting-row colour-row"><label for="clockColor">Clock colour</label><input id="clockColor" type="color" value="#ffffff"></div></section>  <section class="backup">
+  <section class="clock-options"><div class="wallpaper-dim-label"><label for="clockSize">Clock size</label><output id="clockSize-out"></output></div><input class="appearance-range" id="clockSize" type="range" min="24" max="80" value="48"><div class="setting-row colour-row"><label for="clockColor">Clock colour</label><input id="clockColor" type="color" value="#ffffff"></div></section>  <section id="control-colours"><h2>Controls</h2>
+<div class="setting-row colour-row"><label for="cogColor">Settings cog colour</label><div class="control-colour-fields"><input id="cogColor" type="color" value="#a0a0a0"><input id="cogColorHex" class="control-hex" type="text" aria-label="Settings cog HEX colour" value="#A0A0A0" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done"></div></div>
+<div id="sense-control-slot"></div></section><section class="backup">
     <h2>Backup &amp; restore</h2>
     <p>Save your shortcuts or restore a previous setup.</p>
     <button id="export-backup" class="primary">Export backup</button>
@@ -158,5 +161,5 @@ button:disabled{opacity:.45;cursor:default}
     <input id="backup-file" type="file" accept="application/json,.json" hidden>
     
   </section>
-</div></div><p id="status" role="status" aria-live="polite"></p><div class="page-dots" aria-hidden="true"><i></i><i></i></div>  <footer>Version 2.6</footer>
+</div></div><p id="status" role="status" aria-live="polite"></p><div class="page-dots" aria-hidden="true"><i></i><i></i></div>  <footer>Version 2.7</footer>
 </body></html>
