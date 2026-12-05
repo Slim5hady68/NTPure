@@ -71,3 +71,41 @@ document.addEventListener('DOMContentLoaded', () => {
   area.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){const tabs=available(),i=tabs.indexOf(active);show(tabs[Math.max(0,Math.min(tabs.length-1,i+(dx<0?1:-1)))]);}}, {passive:true});
   show(active,false);
 });
+
+// Discover the extension through an authorised, inert extension-origin probe.
+// No public-page storage access and no browsing statistics are exchanged.
+document.addEventListener('DOMContentLoaded',()=>{
+ const tab=document.getElementById('tab-sense'),panel=document.getElementById('page-sense'),slot=document.getElementById('sense-frame-slot');
+ if(!tab||!panel||!slot||window===window.top)return;
+ const origin='chrome-extension://alneclhfofpbbhjjkahmemkojoichibj';
+ let dashboard=null,probe=null,status=null;
+ function mount(){
+  if(panel.hidden||tab.hidden||dashboard)return;
+  dashboard=document.createElement('iframe');
+  dashboard.title='NTPure-Sense settings and statistics';dashboard.src=origin+'/dashboard.html#tab';
+  dashboard.referrerPolicy='no-referrer';dashboard.style.height='340px';
+  status=document.createElement('p');status.textContent='Opening Sense…';status.setAttribute('role','status');slot.append(status,dashboard);
+  setTimeout(()=>{if(status)status.textContent='Sense could not connect. Check NTPure extension 3.0.3 is enabled and reload the New Tab page.';},8000);
+ }
+ function reveal(){tab.hidden=false;mount();}
+ window.addEventListener('message',event=>{
+  if(event.origin!==origin)return;
+  if(probe&&event.source===probe.contentWindow&&event.data?.type==='sense-present-v1'){
+   reveal();probe.remove();probe=null;return;
+  }
+  if(!dashboard||event.source!==dashboard.contentWindow)return;
+  if(event.data?.type==='sense-content-height'&&Number.isFinite(event.data.height)&&event.data.height>0){dashboard.style.height=Math.min(25000,Math.max(120,Math.ceil(event.data.height)))+'px';if(status){status.remove();status=null;}}
+  else if(event.data?.type==='sense-close-dashboard')document.getElementById('tab-general')?.click();
+ });
+ if(typeof MutationObserver==='function')new MutationObserver(mount).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ tab.addEventListener('click',()=>queueMicrotask(mount));
+ // Existing extension/content-script detection is a fallback. This probe does
+ // not rely on a script running inside the settings iframe.
+ if(tab.hidden){
+  probe=document.createElement('iframe');probe.title='NTPure extension detection';probe.hidden=true;
+  probe.style.display='none';probe.referrerPolicy='no-referrer';probe.src=origin+'/sense-presence.html';
+  document.body.append(probe);
+  setTimeout(()=>{if(probe){probe.remove();probe=null;}},8000);
+ }
+ mount();
+});
