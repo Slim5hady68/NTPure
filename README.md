@@ -2,25 +2,31 @@
   <img src="images/ntpure-logo.png" alt="NTPure logo" width="96">
 </p>
 
-# NTPure — Minimalist Customisable New Tab Page
+# NTPure 3.0 — Minimalist Customisable New Tab Page
 
-NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites within reach with a flexible shortcut grid, personalised icons and your choice of background. No built-in search bar or unnecessary clutter.
+NTPure is a lightweight, mobile-first, customisable New Tab Page designed with simplicity, privacy and personalisation in mind. Keep your favourite websites within reach with a flexible shortcut grid, personalised icons and your choice of background — without unnecessary clutter.
 
 **[Open NTPure](https://slim5hady68.github.io/NTPure/)**
 
 ## Screenshots
 
 <p align="center">
-  <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="Smoke &amp; Glass, Full Tiles and Floating Icons" width="48%"></a>
-  <a href="images/readme-grid-layout.webp"><img src="images/readme-grid-layout.webp" alt="Shortcut Grid Layout" width="48%"></a>
+  <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="Three icon styles" width="48%"></a>
+  <a href="images/readme-wallpaper-adjustment.webp"><img src="images/readme-wallpaper-adjustment.webp" alt="Live wallpaper adjustment" width="48%"></a>
 </p>
-<p align="center"><sub>Icon style comparison · Shortcut Grid Layout</sub></p>
+<p align="center"><sub>Three icon styles · Live wallpaper adjustment</sub></p>
 
 <p align="center">
   <a href="images/readme-general-settings.webp"><img src="images/readme-general-settings.webp" alt="General settings" width="48%"></a>
-  <a href="images/readme-shortcut-editor.webp"><img src="images/readme-shortcut-editor.webp" alt="Shortcut editor" width="48%"></a>
+  <a href="images/readme-shortcuts-settings.webp"><img src="images/readme-shortcuts-settings.webp" alt="Shortcut settings" width="48%"></a>
 </p>
-<p align="center"><sub>General settings · Shortcut editor</sub></p>
+<p align="center"><sub>General settings · Shortcut settings</sub></p>
+
+<p align="center">
+  <a href="images/readme-shortcut-editor.webp"><img src="images/readme-shortcut-editor.webp" alt="Shortcut editor" width="48%"></a>
+  <a href="images/readme-sense.webp"><img src="images/readme-sense.webp" alt="NTPure-Sense statistics" width="48%"></a>
+</p>
+<p align="center"><sub>Shortcut editor · NTPure-Sense statistics</sub></p>
 
 ## Features
 
@@ -30,7 +36,8 @@ NTPure is a lightweight, mobile-first New Tab Page. Keep your favourite websites
 - **Drag and drop:** Rearrange shortcuts and folders within the grid.
 - **Clock and date:** Optional display with adjustable clock size and colour.
 - **Custom backgrounds:** Choose a solid colour or upload a wallpaper with adjustable darkness, zoom and positioning.
-- **Minimal settings:** A discreet, size- and colour-customisable cog opens a two-page, swipeable slide-up settings panel with Shortcuts and General tabs.
+- **Minimal settings:** A discreet, size- and colour-customisable cog opens a swipeable slide-up settings panel with General and Shortcuts tabs, plus Sense when the extension is installed.
+- **Optional NTPure-Sense:** Private, on-device browsing-time insights, built into the NTPure extension and off by default.
 - **Backup and restore:** Save shortcuts, folders, pages, images and preferences to a JSON file.
 - **Local storage and caching:** Your configuration stays in your browser, with persistent favicon caching where browser storage permits and versioned application resources.
 
@@ -48,13 +55,27 @@ Save and open a new tab. A custom homepage setting alone does not replace the ne
 
 ### NTPure extension
 
-If your browser does not support a custom new tab URL, or NTPure does not work correctly using that setting, install the dedicated [NTPure v2.4 extension](extension/NTPure-2.4.crx).
+If your browser does not support a custom new tab URL, if NTPure does not work correctly using that setting, or if you want optional Sense insights, install the dedicated [NTPure 3.0 extension](extension/NTPure-3.0.crx).
 
 1. Download the CRX file.
 2. Install it using your browser's extension installation feature (direct CRX installation must be supported).
 3. Open a new tab. NTPure loads automatically, with no URL or additional configuration required.
 
-The extension is distributed through GitHub and is designed for compatible browsers such as BareBrowser on Android. Standard Chrome may restrict direct CRX installation. Disable any other new tab override before installing. Website updates do not require an extension update.
+The extension is distributed through GitHub and is designed for compatible browsers such as BareBrowser on Android. Standard Chrome may restrict direct CRX installation. Disable any other new tab override before installing. If you previously installed a separate Sense extension, disable it to avoid duplicate recording and controls. Most website updates do not require an extension update. The extension source is available [here](extension/NTPure-3.0-source.zip).
+
+## NTPure-Sense
+
+<img src="images/ntpure-sense-logo.png" alt="NTPure-Sense logo" width="56" align="right">
+
+Sense is a completely optional feature built into the NTPure 3.0 extension. It gives you a simple breakdown of estimated active browsing time and visits by website, without adding a widget or clutter to your new tab page.
+
+- **Off by default:** Enable it only if you want to use it. NTPure works normally without Sense, including when using the website without an extension.
+- **Useful insights:** See today, yesterday, the last week or month, with time spent on each site and the most visited website.
+- **Quick access:** Open Sense from its settings tab or the extension menu. Optionally enable a movable quick-access icon and customise its size and colour. Long-press and drag to position it.
+- **Private by design:** Statistics are stored locally in the extension, excluded from incognito browsing, and never uploaded to a server. Pause recording or reset the statistics whenever you wish.
+- **Lightweight:** Device testing in BareBrowser on a Pixel 7 Pro observed around 25 MB of memory usage, 0% idle CPU in the browser's reading and negligible battery drain. These are observed test results, not guaranteed limits; usage can vary by device, browser and activity.
+
+To enable it, install the NTPure extension, open the settings cog, select **Sense → Settings** and turn on **Enable NTPure-Sense**. The extra extension permissions (tabs, idle, storage and alarms) support local timing and statistics. No browsing-time samples are scheduled while Sense is disabled.
 
 ## Shortcuts and folders
 
@@ -88,28 +109,27 @@ Uploading a wallpaper opens the adjustment screen automatically. To reposition a
 
 - Pinch to zoom and drag to reposition the photograph.
 - Use **Fit** to display the entire image, or use the zoom slider for finer control.
-- **Reset** restores centred, full-screen coverage.
-- **Save** keeps your adjustments; **Cancel** discards framing changes, not the uploaded photograph.
+- **Reset** restores centred, full-screen coverage and the default dimming level.
+- **Wallpaper dimming** adjusts darkness from 0–90% with a live preview.
+- **Save** commits the wallpaper and all adjustments; **Cancel** restores the previous wallpaper or solid background, even when uploading a new image.
 
-Use the wallpaper darkness slider to improve shortcut visibility. Available browser storage determines how much image data can be saved.
+Available browser storage determines how much image data can be saved.
 
 ## Backup and privacy
 
 Use **Export backup** in Settings → Shortcuts to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
 
-NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data.
+NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data. Sense statistics are separate from website backups. See the [privacy policy](PRIVACY.md) for details.
 
-## What’s new?
+## What’s new in 3.0?
 
-- **Custom controls:** Settings cog size (12–32 px) plus colour picker and manual HEX entry.
-- **Balanced settings pages:** Backup and restore is at the bottom of Shortcuts, with a more compact General page.
-- **Sense Quick Access:** Optional movable statistics icon and its independent colour control when the compatible Sense extension is installed.
-- **Smarter folders:** Miniature icon previews that match your chosen style, with drag and drop to create, organise and manage folders.
-- **Theme presets:** Save, apply, rename and delete your favourite appearances without changing your shortcuts or folders.
-- **Wallpaper dimming:** Adjust wallpaper darkness with a live preview.
-- **Refined Smoke & Glass:** Fuller circular icons, smoky shading, polished edges and adjustable smoke intensity and shine colour, including manual HEX entry.
-- **Improved icons and performance:** Better favicon retrieval, clearer BBC artwork, persistent icon caching where supported, fewer unnecessary grid rebuilds and more efficient cache writes.
-- **Reliable updates:** Versioned application resources help keep website updates current.
+- Integrated, opt-in **NTPure-Sense** with private local browsing insights and optional movable Quick Access.
+- Reorganised General, Shortcuts and Sense settings with clearer section dividers and responsive menus.
+- Customisable settings cog and Sense Quick Access colours and sizes.
+- Live wallpaper positioning, zoom and dimming in a single editor, with true Save and Cancel.
+- Smarter folders, drag-and-drop organisation and miniature folder previews.
+- Theme presets to save and switch appearances.
+- Refined Smoke & Glass, Full Tiles and Floating icons, improved favicon retrieval and local caching.
 
 Theme presets are stored locally and are not included in JSON backups; export your active appearance before clearing site data.
 
