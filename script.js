@@ -846,26 +846,39 @@ function paintWallpaperCrop(photo,p){
  const overlay=document.getElementById('wall-adjust'),points=new Map();let draft,base;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const photo=()=>document.getElementById('ntpure-wallpaper-photo');
- const range=document.getElementById('wall-zoom');
- const paint=()=>{paintWallpaperCrop(photo(),draft);range.value=draft.wallZoom;};
+ const range=document.getElementById('wall-zoom'),dim=document.getElementById('wall-dim'),dimOut=document.getElementById('wall-dim-out');
+ let draftDarkness=35;
+ function readWallpaper(){try{return JSON.parse(localStorage.getItem(WALLPAPER_KEY))||{};}catch{return {};}}
+ const paint=()=>{paintWallpaperCrop(photo(),draft);range.value=draft.wallZoom;dim.value=draftDarkness;dimOut.textContent=draftDarkness+'%';window.applyNtpWallpaperDarkness(draftDarkness);};
  function snapshot(){const a=[...points.values()];if(!a.length)return;const g=wallpaperGeometry(photo(),draft);if(!g)return;const x=a.length===2?(a[0].x+a[1].x)/2:a[0].x,y=a.length===2?(a[0].y+a[1].y)/2:a[0].y;base={...draft,g,x,y,dist:a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
  function move(){if(!base)return;const a=[...points.values()];if(!a.length)return;const x=a.length===2?(a[0].x+a[1].x)/2:a[0].x,y=a.length===2?(a[0].y+a[1].y)/2:a[0].y,dist=a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0;
  draft.wallZoom=clamp(base.wallZoom*(base.dist&&dist?dist/base.dist:1),base.g.min,300);const g=wallpaperGeometry(photo(),draft);if(!g)return;
  const left=x-(base.x-base.g.x)*g.width/base.g.width,top=y-(base.y-base.g.y)*g.height/base.g.height;
  draft.wallX=Math.abs(g.w-g.width)<0.01?50:clamp(left/(g.w-g.width)*100,0,100);draft.wallY=Math.abs(g.h-g.height)<0.01?50:clamp(top/(g.h-g.height)*100,0,100);paint();}
- window.startWallpaperAdjust=async()=>{applyWallpaper();const img=photo();if(!img?.getAttribute('src'))return false;try{await img.decode();}catch{if(!img.naturalWidth)return false;}draft={wallZoom:preferences.wallZoom,wallX:preferences.wallX,wallY:preferences.wallY};const g=wallpaperGeometry(img,draft);if(!g)return false;draft.wallZoom=clamp(draft.wallZoom,g.min,300);range.min=g.min;points.clear();base=null;overlay.hidden=false;paint();document.getElementById('wall-adjust-error').textContent='';return true;};
+ window.startWallpaperAdjust=async()=>{applyWallpaper();const img=photo();if(!img?.getAttribute('src'))return false;try{await img.decode();}catch{if(!img.naturalWidth)return false;}draft={wallZoom:preferences.wallZoom,wallX:preferences.wallX,wallY:preferences.wallY};draftDarkness=clamp(Number(readWallpaper().darkness??35)||0,0,90);const g=wallpaperGeometry(img,draft);if(!g)return false;draft.wallZoom=clamp(draft.wallZoom,g.min,300);range.min=g.min;points.clear();base=null;overlay.hidden=false;paint();document.getElementById('wall-adjust-error').textContent='';return true;};
  // Touch events with non-passive handlers prevent native browser pinch/scroll.
  function touches(e){if(e.target.closest('.wall-adjust-tools'))return;e.preventDefault();points.clear();for(const t of Array.from(e.touches).slice(0,2))points.set(t.identifier,{x:t.clientX,y:t.clientY});if(e.type==='touchmove')move();else snapshot();}
  for(const type of ['touchstart','touchmove','touchend','touchcancel'])overlay.addEventListener(type,touches,{passive:false});
  overlay.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.target.closest('.wall-adjust-tools'))return;overlay.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});snapshot();});
  overlay.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});move();});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])overlay.addEventListener(type,e=>{if(e.pointerType!=='touch'&&points.delete(e.pointerId))snapshot();});
- range.oninput=()=>{draft.wallZoom=Number(range.value);paint();};
- function close(){overlay.hidden=true;points.clear();base=null;applyWallpaper();}
+ range.oninput=()=>{if(draft){draft.wallZoom=Number(range.value);paint();}};
+ dim.oninput=()=>{if(draft){draftDarkness=clamp(Number(dim.value),0,90);dimOut.textContent=draftDarkness+'%';window.applyNtpWallpaperDarkness(draftDarkness);}};
+ function close(){overlay.hidden=true;points.clear();base=null;draft=null;applyWallpaper();}
  document.getElementById('wall-cancel').onclick=close;
- document.getElementById('wall-reset').onclick=()=>{draft={wallZoom:100,wallX:50,wallY:50};paint();};
+ document.getElementById('wall-reset').onclick=()=>{draft={wallZoom:100,wallX:50,wallY:50};draftDarkness=35;paint();};
  document.getElementById('wall-fit').onclick=()=>{draft={wallZoom:Number(range.min),wallX:50,wallY:50};paint();};
- document.getElementById('wall-save').onclick=()=>{try{const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');localStorage.setItem(SETTINGS_KEY,JSON.stringify({...saved,...draft}));Object.assign(preferences,draft);close();}catch{document.getElementById('wall-adjust-error').textContent='Unable to save wallpaper adjustment.';}};
+ document.getElementById('wall-save').onclick=()=>{
+  if(!draft)return;
+  try{
+   const raw=localStorage.getItem(SETTINGS_KEY),saved=JSON.parse(raw||'{}'),wallpaper=readWallpaper();
+   if(!wallpaper.image)throw Error('Wallpaper unavailable');
+   localStorage.setItem(SETTINGS_KEY,JSON.stringify({...saved,...draft}));
+   try{if(Number(wallpaper.darkness??35)!==draftDarkness)localStorage.setItem(WALLPAPER_KEY,JSON.stringify({...wallpaper,darkness:draftDarkness}));}
+   catch(e){if(raw===null)localStorage.removeItem(SETTINGS_KEY);else localStorage.setItem(SETTINGS_KEY,raw);throw e;}
+   Object.assign(preferences,draft);close();
+  }catch{document.getElementById('wall-adjust-error').textContent='Unable to save wallpaper adjustment.';}
+ };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close();});
  window.addEventListener('resize',()=>{if(!overlay.hidden&&draft){const g=wallpaperGeometry(photo(),draft);if(g){range.min=g.min;draft.wallZoom=Math.max(g.min,draft.wallZoom);paint();}}else paintWallpaperCrop(photo(),preferences);});
 })();

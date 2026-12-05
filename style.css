@@ -575,3 +575,6 @@ main{touch-action:pan-y}
 .settings-handle-trigger svg{color:var(--ntp-cog,#a0a0a0)!important;stroke:var(--ntp-cog,#a0a0a0)!important}
 
 .settings-handle-trigger svg{width:var(--ntp-cog-size,12px);height:var(--ntp-cog-size,12px)}
+
+/* Wallpaper adjustment: labelled sliders share the live preview. */
+.wall-adjust-hint{margin:0 0 10px;text-align:center;color:#e9f3f8;font-size:13px;line-height:1.3}.wall-adjust-label{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:13px;color:#e9f3f8}.wall-adjust-label output{font-variant-numeric:tabular-nums;color:#b7d9e6}#wall-zoom,#wall-dim{display:block;width:100%;accent-color:#64dfff;touch-action:pan-x;margin:6px 0 10px}.wall-adjust-tools div{margin-top:4px}#wall-adjust-error:empty{display:none}
