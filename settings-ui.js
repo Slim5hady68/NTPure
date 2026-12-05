@@ -34,24 +34,40 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// Two settings pages, with keyboard/tap navigation and horizontal touch gestures.
+// General first, Shortcuts second, and Sense only when the extension is present.
 document.addEventListener('DOMContentLoaded', () => {
-  const tabs = [...document.querySelectorAll('.settings-tabs [role=tab]')];
-  const pages = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-  const area = document.querySelector('.settings-pages');
-  let active = 0, start = null;
-  function show(index, animate=true) {
-    if(index===active && animate)return;
-    const previous=active; active=index;
-    tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;pages[i].hidden=i!==index;});
-    document.querySelector('.settings-tabs').classList.toggle('general',index===1);
-    document.querySelector('.page-dots').classList.toggle('general',index===1);
-    if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) pages[index].animate?.([{opacity:.35,transform:`translateX(${index>previous?22:-22}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
+  const nav=document.querySelector('.settings-tabs'), area=document.querySelector('.settings-pages');
+  const all=[...nav.querySelectorAll('[role=tab]')],dots=[...document.querySelectorAll('.page-dots i')];
+  const available=()=>all.filter(tab=>!tab.hidden);
+  let active=all[0],start=null;
+  function show(tab,animate=true) {
+    const tabs=available();if(!tabs.includes(tab))tab=tabs[0];if(!tab)return;
+    const previous=all.indexOf(active),index=tabs.indexOf(tab);active=tab;
+    all.forEach((t,i)=>{
+      const selected=t===tab;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;
+      const panel=document.getElementById(t.getAttribute('aria-controls'));panel.hidden=!selected;
+      if(dots[i]){dots[i].hidden=t.hidden;dots[i].classList.toggle('active',selected);}
+    });
+    nav.style.setProperty('--tab-count',String(tabs.length));nav.style.setProperty('--tab-index',String(index));
+    const panel=document.getElementById(tab.getAttribute('aria-controls'));
+    if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:.35,transform:`translateX(${all.indexOf(tab)>previous?22:-22}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
     if(animate)window.scrollTo(0,0);
   }
-  tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>show(i));tab.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?1:1-active;show(n);tabs[n].focus();}});});
-  area.addEventListener('touchstart',e=>{start=null;if(e.touches.length!==1||e.target.closest('input,select,button,label,summary'))return;start={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+  all.forEach(tab=>{
+    tab.addEventListener('click',()=>show(tab));
+    tab.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();const tabs=available(),i=tabs.indexOf(active);
+      const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+      show(tabs[n]);tabs[n].focus();
+    });
+  });
+  if(typeof MutationObserver==='function'){
+    const observer=new MutationObserver(()=>show(active,false));
+    all.forEach(tab=>observer.observe(tab,{attributes:true,attributeFilter:['hidden']}));
+  }
+  area.addEventListener('touchstart',e=>{start=null;if(e.touches.length!==1||e.target.closest('input,select,button,label,summary,iframe'))return;start={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
   area.addEventListener('touchcancel',()=>start=null,{passive:true});
-  area.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)show(dx<0?1:0);},{passive:true});
-  show(0,false);
+  area.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){const tabs=available(),i=tabs.indexOf(active);show(tabs[Math.max(0,Math.min(tabs.length-1,i+(dx<0?1:-1)))]);}}, {passive:true});
+  show(active,false);
 });

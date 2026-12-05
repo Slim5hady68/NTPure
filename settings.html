@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="application-version" content="2.7.3"><title>NTPure settings</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="application-version" content="2.7.4"><title>NTPure settings</title><style>
 :root{color-scheme:dark;--ink:#e9f3f8;--muted:#a2afb8;--panel:#131c23;--field:#19242c;--line:#3b515e;--accent:#64dfff}
 *{box-sizing:border-box}
 html,body{margin:0;background:#050607;color:var(--ink);font-family:Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -126,14 +126,24 @@ body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
 .settings-pages > [role="tabpanel"] > section:last-child{
   border-bottom:0;
 }
-</style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=273dividers1" defer></script><script src="settings-ui.js?v=273dividers1" defer></script><script src="wallpaper.js?v=273dividers1" defer></script><script src="themes.js?v=273dividers1" defer></script></head><body>
+
+/* Settings tabs: General, Shortcuts, optional extension-only Sense. */
+.settings-tabs button[hidden],.page-dots i[hidden],.settings-pages>div[hidden]{display:none!important}
+.settings-tabs{--tab-count:2;--tab-index:0}
+.settings-tabs:after{width:calc(100% / var(--tab-count));transform:translateX(calc(var(--tab-index) * 100%))}
+.settings-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:42px}
+.sense-tab-logo{width:23px;height:23px;flex:0 0 23px}
+.page-dots i:first-child,.page-dots.general i:last-child{background:#555}
+.page-dots i.active{background:#ddd}
+#sense-frame-slot iframe{display:block;width:100%;border:0;background:#101114;border-radius:10px;}
+</style><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="popup.js?v=274sensetab1" defer></script><script src="settings-ui.js?v=274sensetab1" defer></script><script src="wallpaper.js?v=274sensetab1" defer></script><script src="themes.js?v=274sensetab1" defer></script></head><body>
   
   <header>
     <svg width="32" height="32" role="img" aria-label="NTPure" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect x="8" y="8" width="144" height="144" rx="32" fill="#080a0f"/><path d="M43 116 V44 H57 L103 98 V44 H118 V116 H103 L58 62 V116Z" fill="#fff"/><rect x="103" y="44" width="15" height="35" fill="#1755d1"/><circle cx="130" cy="116" r="5" fill="#1755d1"/></svg>
     
   </header>
-<nav class="settings-tabs" role="tablist" aria-label="Settings pages"><button id="tab-shortcuts" role="tab" aria-controls="page-shortcuts" aria-selected="true">Shortcuts</button><button id="tab-general" role="tab" aria-controls="page-general" aria-selected="false" tabindex="-1">General</button></nav>
-<div class="settings-pages"><div id="page-shortcuts" role="tabpanel" aria-labelledby="tab-shortcuts"><section class="display-options">
+<nav class="settings-tabs" role="tablist" aria-label="Settings pages"><button type="button" id="tab-general" role="tab" aria-controls="page-general" aria-selected="true">General</button><button type="button" id="tab-shortcuts" role="tab" aria-controls="page-shortcuts" aria-selected="false" tabindex="-1">Shortcuts</button><button type="button" id="tab-sense" role="tab" aria-controls="page-sense" aria-selected="false" tabindex="-1" hidden><svg class="sense-tab-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><path d="M80 17 A63 63 0 1 1 21 58" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/><path d="M80 17 A63 63 0 1 1 21 58" fill="none" stroke="#2867e3" stroke-width="7.5" stroke-linecap="round"/><g transform="translate(80 80) scale(1.30) translate(-80 -80)"><path d="M43 116 V44 H58 L103 94 V44 H118 V116 H103 L58 66 V116Z" fill="#000000" stroke="#000000" stroke-width="6.5" stroke-linejoin="round"/><path d="M43 116 V44 H58 L103 94 V44 H118 V116 H103 L58 66 V116Z" fill="#ffffff"/><path d="M103 44H118V79H103Z" fill="#1755d1"/></g><path d="M134.56 111.5 A63 63 0 0 1 111.5 134.56" fill="none" stroke="#000000" stroke-width="11.5" stroke-linecap="round"/><path d="M139.2 101.5 A63 63 0 0 1 101.5 139.2" fill="none" stroke="#2867e3" stroke-width="7.5" stroke-linecap="round"/></svg><span>Sense</span></button></nav>
+<div class="settings-pages"><div id="page-shortcuts" role="tabpanel" aria-labelledby="tab-shortcuts" hidden><section class="display-options">
     
     <details class="grid-layout-details" id="grid-layout-details">
       <summary><span class="grid-heading"><b>Shortcut Grid Layout</b><small>Rows, columns &amp; position</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -173,7 +183,7 @@ body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
     </div>
     <input id="backup-file" type="file" accept="application/json,.json" hidden>
   </section>
-</div><div id="page-general" role="tabpanel" aria-labelledby="tab-general" hidden>  <section class="wallpaper-options">
+</div><div id="page-general" role="tabpanel" aria-labelledby="tab-general">  <section class="wallpaper-options">
     <h2>Background</h2>
     <div class="wallpaper-actions">
       <label id="upload-wallpaper" class="secondary wallpaper-upload-label">Upload wallpaper<input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -194,6 +204,6 @@ body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
   </section>  <section id="control-colours"><h2>Controls</h2>
 <div class="setting-row colour-row"><label for="cogColor">Settings cog colour</label><div class="control-colour-fields"><input id="cogColor" type="color" value="#a0a0a0"><input id="cogColorHex" class="control-hex" type="text" aria-label="Settings cog HEX colour" value="#A0A0A0" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done"></div></div>
 <div class="wallpaper-dim-label"><label for="cogSize">Settings cog size</label><output id="cogSize-out">12 px</output></div><input class="appearance-range" id="cogSize" type="range" min="12" max="32" step="1" value="12">
-<div id="sense-control-slot"></div></section>
-</div></div><p id="status" role="status" aria-live="polite"></p><div class="page-dots" aria-hidden="true"><i></i><i></i></div>  <footer>Version 2.7.3</footer>
+</section>
+</div><div id="page-sense" role="tabpanel" aria-labelledby="tab-sense" hidden><div id="sense-frame-slot"></div></div></div><p id="status" role="status" aria-live="polite"></p><div class="page-dots" aria-hidden="true"><i class="active"></i><i></i><i hidden></i></div>  <footer>Version 2.7.4</footer>
 </body></html>
