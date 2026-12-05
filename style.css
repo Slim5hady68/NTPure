@@ -578,3 +578,15 @@ main{touch-action:pan-y}
 
 /* Wallpaper adjustment: labelled sliders share the live preview. */
 .wall-adjust-hint{margin:0 0 10px;text-align:center;color:#e9f3f8;font-size:13px;line-height:1.3}.wall-adjust-label{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:13px;color:#e9f3f8}.wall-adjust-label output{font-variant-numeric:tabular-nums;color:#b7d9e6}#wall-zoom,#wall-dim{display:block;width:100%;accent-color:#64dfff;touch-action:pan-x;margin:6px 0 10px}.wall-adjust-tools div{margin-top:4px}#wall-adjust-error:empty{display:none}
+
+/* Folder shortcut picker: match the in-page settings dropdown palette. */
+#folder-pick{margin:5px 0 8px;min-width:0}
+.folder-panel #folder-pick-trigger{width:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#101827;border:1px solid #34558c;color:#f2f2f2;border-radius:10px;padding:9px 12px;font:inherit}
+#folder-pick-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#folder-pick-trigger svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:#729aff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#folder-pick-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+#folder-pick-menu{display:grid;gap:4px;margin-top:5px;padding:5px;max-height:min(200px,30dvh);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#101827;border:1px solid #34558c;border-radius:10px}
+#folder-pick-menu[hidden]{display:none!important}
+.folder-panel #folder-pick-menu button{min-height:40px;width:100%;min-width:0;text-align:left;overflow-wrap:anywhere;background:#101827;border:1px solid transparent;color:#f2f2f2;border-radius:7px;padding:8px 10px;font:inherit}
+.folder-panel #folder-pick-menu button[aria-pressed=true]{background:#1b2b49;border-color:#729aff;color:#fff}
+#folder-pick-trigger:focus-visible,#folder-pick-menu button:focus-visible{outline:2px solid #729aff;outline-offset:1px}
