@@ -1,18 +1,24 @@
 # NTPure Privacy Policy
 
-Last updated: 5 December 2026
-
-NTPure is a customisable new tab page hosted on GitHub Pages. The NTPure extension opens the hosted page and offers optional local browsing-time insights (NTPure-Sense).
+NTPure is a customisable new tab page hosted on GitHub Pages. The NTPure extension opens the hosted page and provides two independently optional features: NTPure-Recall and NTPure-Sense. Both are off by default on a fresh installation.
 
 ## Website data
 
 Shortcuts, preferences, themes, custom icons and wallpapers are stored locally in your browser. Backup and restore are user initiated. Clearing website data may remove saved settings.
 
+## Optional NTPure-Recall
+
+When enabled, Recall stores up to 100 recently visited non-home HTTP(S) pages in extension-local storage, including their URLs, page titles and last-visit timestamps. Entries expire after seven days and are pruned during collection. Common tracking-only URL variations are consolidated for duplicate detection. Incognito browsing is excluded. Recall skips common authentication, payment and credential-bearing URLs, but cannot identify every sensitive page. Page titles and URLs may contain private information.
+
+Optional reading-position memory requests scripting and HTTP(S) website access. When enabled, it stores scroll coordinates, structural paths for nested scroll containers and selected product colour or size labels where supported. It does not collect article text, images or free-text form inputs. Website access is not required for basic Recall. Turning off reading-position memory clears its saved coordinates and detected product labels and requests removal of the optional permissions. Turning off Recall clears its saved pages and associated reading-position data.
+
 ## Optional NTPure-Sense
 
-Sense is disabled by default and can be enabled or paused in its settings. When enabled, it estimates active browsing time using foreground tabs and browser idle state. Website host names, estimated time totals, visit counts and recent diagnostic events are stored in extension-local storage. It does not send these statistics to a server. Incognito website usage is not recorded. Statistics can be reset in Sense settings; disabling recording preserves previously collected statistics until reset.
+When enabled, Sense estimates active browsing time using foreground tabs and browser idle state. Website host names, estimated time totals, internal visit counts and recent diagnostic events are stored locally. The user interface displays site names and durations, not visit counts or diagnostics. Incognito website usage is not recorded. Daily historical totals are retained for approximately one month. Disabling Sense deletes its statistics and diagnostics; resetting statistics clears the existing totals without affecting Recall.
 
-The extension requests tabs, idle, storage and alarms permissions to identify the active website, estimate browsing activity, retain local preferences and totals, and periodically update the estimates while enabled. It accesses the official NTPure pages to integrate the optional Sense settings and quick-access control. Website backups do not include Sense statistics.
+## Extension permissions and local storage
+
+The extension uses tabs, idle, storage and alarms permissions to identify active websites, estimate browsing activity, retain preferences and data, and periodically update time estimates when Sense is enabled. It accesses the official NTPure pages to integrate settings and Quick Access. Optional scripting and website access are requested only for reading-position memory. Recall and Sense data are not sent to a server or included in website configuration backups. The two features can be disabled independently in NTPure Settings → General → Optional features.
 
 ## External services
 

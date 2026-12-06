@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   dashboard.title='NTPure-Sense settings and statistics';dashboard.src=origin+'/dashboard.html#tab';
   dashboard.referrerPolicy='no-referrer';dashboard.style.height='340px';
   status=document.createElement('p');status.textContent='Opening Sense…';status.setAttribute('role','status');slot.append(status,dashboard);
-  setTimeout(()=>{if(status)status.textContent='Sense could not connect. Check the NTPure 3.0 extension is enabled and reload the New Tab page.';},8000);
+  setTimeout(()=>{if(status)status.textContent='Sense could not connect. Check the NTPure extension is enabled and reload the New Tab page.';},8000);
  }
  function reveal(){tab.hidden=false;mount();}
  window.addEventListener('message',event=>{

@@ -120,14 +120,6 @@ window.addEventListener('message', event => {
 });
 document.getElementById('finish-editing').addEventListener('click', () => setEditMode(false));
 
-// Collapse folders after removing a member, keeping the remaining shortcut intact.
-function collapseFolderAfterRemoval(index) {
-  const folder = sites[index];
-  if (folder?.type === "folder" && folder.items.length < 2) {
-    sites[index] = folder.items[0] || null;
-  }
-}
-
 function loadSites() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -147,20 +139,9 @@ function loadSites() {
           return null;
         }
       };
-      let repaired = false;
-      allSites = saved.map(x=>{
-        const site = cleanSite(x);
-        // Repair stranded single-member default folders from earlier builds,
-        // without dismantling intentionally created named folders.
-        if(site?.type === "folder" && site.name === "Folder" && site.items.length === 1){
-          repaired = true;
-          return site.items[0];
-        }
-        return site;
-      });
+      allSites = saved.map(x=>cleanSite(x));
       allSites = allSites.concat(Array(90 - allSites.length).fill(null));
       sites=allSites.slice(activePage*18,activePage*18+18);
-      if(repaired)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(allSites));}catch{}
     }
   } catch {}
 }
@@ -941,33 +922,6 @@ function paintWallpaperCrop(photo,p){
 function initFolders(){
  const $=id=>document.getElementById(id), overlay=$('folder-overlay');let index=-1, managing=false;
  const current=()=>sites[index];
- const picker=$('folder-pick'), trigger=$('folder-pick-trigger'), menu=$('folder-pick-menu'), pickedLabel=$('folder-pick-value');
- let pickedIndex=null;
- function closePicker(){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}
- function selectShortcut(k){
-   pickedIndex=k;
-   pickedLabel.textContent=k===null?'No shortcuts available':sites[k].name;
-   for(const option of Array.from(menu.children))option.setAttribute('aria-pressed',String(Number(option.dataset.index)===k));
- }
- function refreshPicker(folder){
-   closePicker();menu.replaceChildren();
-   const candidates=[];
-   sites.forEach((site,k)=>{
-     if(!site||site.type==='folder')return;
-     candidates.push(k);
-     const option=document.createElement('button');
-     option.type='button';option.dataset.index=String(k);option.textContent=site.name;
-     option.onclick=()=>{selectShortcut(k);closePicker();trigger.focus();};
-     menu.append(option);
-   });
-   selectShortcut(candidates.includes(pickedIndex)?pickedIndex:(candidates[0]??null));
-   const unavailable=!candidates.length||folder.items.length>=24;
-   trigger.disabled=unavailable;
-   $('folder-move').disabled=unavailable;
- }
- trigger.onclick=()=>{if(trigger.disabled)return;if(menu.hidden){menu.hidden=false;trigger.setAttribute('aria-expanded','true');}else closePicker();};
- document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!picker.contains(e.target))closePicker();});
-
  function commit(){try{saveSites();render();return true;}catch(e){$('folder-status').textContent='Storage is full. Changes could not be saved.';loadSites();render();return false;}}
  function bindFolderDrag(b,row,j){
    let id=null,timer=null,armed=false,drag=false,ghost=null,x0=0,y0=0,marked=null;
@@ -982,18 +936,17 @@ function initFolders(){
      overlay.classList.remove('folder-drag-out');
      return Array.from($('folder-items').children).find(el=>{const q=el.getBoundingClientRect();return x>=q.left&&x<=q.right&&y>=q.top&&y<=q.bottom;})||null;
    }
-   function finish(e,cancel){if(id!==e.pointerId)return;clearTimeout(timer);const was=armed;const dest=drag&&!cancel?target(e.clientX,e.clientY):null;id=null;armed=drag=false;clearMark();ghost?.remove();ghost=null;overlay.classList.remove('folder-drag-out');row.classList.remove('folder-drop-target');if(was){b.dataset.suppress='1';setTimeout(()=>delete b.dataset.suppress,700);}if(!dest)return;const f=current();if(!f?.items[j])return;const before=JSON.stringify(sites);if(dest.classList.contains('slot')){const k=Number(dest.dataset.index);if(sites[k])return;sites[k]=f.items.splice(j,1)[0];collapseFolderAfterRemoval(index);}else{const k=Array.from($('folder-items').children).indexOf(dest);if(k<0||k===j)return;f.items.splice(k,0,f.items.splice(j,1)[0]);}try{saveSites();render();refresh();if(dest.classList.contains('slot'))overlay.hidden=true;}catch{sites=JSON.parse(before);allSites.splice(activePage*18,18,...sites);render();refresh();$('folder-status').textContent='Unable to save changes.';}}
+   function finish(e,cancel){if(id!==e.pointerId)return;clearTimeout(timer);const was=armed;const dest=drag&&!cancel?target(e.clientX,e.clientY):null;id=null;armed=drag=false;clearMark();ghost?.remove();ghost=null;overlay.classList.remove('folder-drag-out');row.classList.remove('folder-drop-target');if(was){b.dataset.suppress='1';setTimeout(()=>delete b.dataset.suppress,700);}if(!dest)return;const f=current();if(!f?.items[j])return;const before=JSON.stringify(sites);if(dest.classList.contains('slot')){const k=Number(dest.dataset.index);if(sites[k])return;sites[k]=f.items.splice(j,1)[0];}else{const k=Array.from($('folder-items').children).indexOf(dest);if(k<0||k===j)return;f.items.splice(k,0,f.items.splice(j,1)[0]);}try{saveSites();render();refresh();if(dest.classList.contains('slot'))overlay.hidden=true;}catch{sites=JSON.parse(before);allSites.splice(activePage*18,18,...sites);render();refresh();$('folder-status').textContent='Unable to save changes.';}}
    b.addEventListener('pointerdown',e=>{if(id!==null||e.button!==0)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;try{b.setPointerCapture(id);}catch{}timer=setTimeout(()=>{armed=true;row.classList.add('folder-drop-target');},450);});
    b.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const d=Math.hypot(e.clientX-x0,e.clientY-y0);if(!armed){if(d>12)finish(e,true);return;}if(d>9&&!drag){drag=true;ghost=b.firstElementChild.cloneNode(true);ghost.classList.add('folder-drag-ghost');document.body.append(ghost);row.classList.remove('folder-drop-target');}if(!drag)return;e.preventDefault();ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';clearMark();marked=target(e.clientX,e.clientY);marked?.classList.add('folder-drop-target');});
    b.addEventListener('pointerup',e=>finish(e,false));for(const type of ['pointercancel','lostpointercapture'])b.addEventListener(type,e=>finish(e,true));b.addEventListener('contextmenu',e=>e.preventDefault());
  }
- function refresh(){const f=current();if(!f||f.type!=='folder'){closePicker();overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').disabled=f.items.length>0;const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>{if(!b.dataset.suppress)location.assign(item.url);};bindFolderDrag(b,row,j);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{const dest=sites.findIndex((x,k)=>!x&&k<preferences.gridColumns*preferences.gridRows);if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}sites[dest]=f.items.splice(j,1)[0];collapseFolderAfterRemoval(index);commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);collapseFolderAfterRemoval(index);commit();refresh();}};row.append(del);}list.append(row);});refreshPicker(f);$('folder-add').disabled=f.items.length>=24;}
- window.openFolder=(i,edit)=>{index=i;managing=edit;pickedIndex=null;overlay.hidden=false;$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
+ function refresh(){const f=current();if(!f||f.type!=='folder'){overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').disabled=f.items.length>0;const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>{if(!b.dataset.suppress)location.assign(item.url);};bindFolderDrag(b,row,j);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{const dest=sites.findIndex((x,k)=>!x&&k<preferences.gridColumns*preferences.gridRows);if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}sites[dest]=f.items.splice(j,1)[0];commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
+ window.openFolder=(i,edit)=>{index=i;managing=edit;overlay.hidden=false;$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
  $('folder-create-form').onsubmit=e=>{e.preventDefault();const i=editingIndex,name=$('new-folder-name').value.trim();if(i===null||sites[i])return;if(!name){$('folder-create-error').textContent='Enter a folder name.';return;}sites[i]={type:'folder',name,items:[]};if(commit()){closeModal();window.openFolder(i,false);}else $('folder-create-error').textContent='Unable to save folder.';};
- function closeFolder(){closePicker();overlay.hidden=true;}
- $('folder-close').onclick=closeFolder;overlay.onclick=e=>{if(e.target===overlay)closeFolder();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden){if(!menu.hidden){closePicker();trigger.focus();}else closeFolder();}});$('folder-edit').onclick=()=>{managing=true;refresh();};
+ $('folder-close').onclick=()=>overlay.hidden=true;overlay.onclick=e=>{if(e.target===overlay)overlay.hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.hidden=true;});$('folder-edit').onclick=()=>{managing=true;refresh();};
  $('folder-rename').onclick=()=>{const name=$('folder-name').value.trim();if(name){current().name=name;commit();refresh();}};
- $('folder-move').onclick=()=>{const k=pickedIndex,x=k===null?null:sites[k];if(!x||x.type==='folder'||current()?.type!=='folder'||current().items.length>=24)return;current().items.push(x);sites[k]=null;commit();refresh();};
+ $('folder-move').onclick=()=>{const k=Number($('folder-pick').value),x=sites[k];if(!x||x.type==='folder'||current().items.length>=24)return;current().items.push(x);sites[k]=null;commit();refresh();};
  $('folder-add').onclick=()=>{try{const name=$('folder-new-name').value.trim();if(!name)throw Error();const url=normaliseUrl($('folder-new-url').value);if(current().items.length>=24)return;current().items.push({name,url});commit();$('folder-new-name').value='';$('folder-new-url').value='';refresh();}catch{$('folder-status').textContent='Enter a name and valid website URL.';}};
  $('folder-delete').onclick=()=>{if(current().items.length)return;sites[index]=null;commit();overlay.hidden=true;};
 }
