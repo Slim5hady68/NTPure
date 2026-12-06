@@ -1,8 +1,6 @@
-<p align="center">
-  <img src="images/ntpure-logo.png" alt="NTPure logo" width="96">
-</p>
+# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.1
 
-# NTPure 3.1 — Rediscover, Resume, Personalise.
+**Rediscover, Resume, Personalise.**
 
 A lightweight, mobile-first New Tab Page that makes everyday browsing simpler. Personalise your shortcuts, organise favourite websites and create a clean space that feels like your own.
 
@@ -12,7 +10,9 @@ No built-in search bar, unnecessary widgets or mandatory browsing tracking. Just
 
 **[Open NTPure](https://slim5hady68.github.io/NTPure/)**
 
-## NTPure-Recall — Pick up where you left off
+## <img src="images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
+
+**Pick up where you left off**
 
 Recall is an optional feature of the NTPure extension designed to make returning to recently visited pages quicker and more organised.
 
@@ -27,7 +27,9 @@ Whether you are reading an article, comparing products or switching between task
 
 Reading-position memory requires optional website access. Restoration and product details depend on browser and website support; dynamic pages may not return to exactly the same position, and product selections can only be restored when represented in the saved URL. Recall still works without this additional permission.
 
-## NTPure-Sense — Understand your browsing time
+## <img src="images/ntpure-sense-logo.png" alt="" width="28" height="28"> NTPure-Sense
+
+**Understand your browsing time**
 
 Sense is an independently optional feature that shows the websites you have visited and your estimated active browsing time on each.
 
