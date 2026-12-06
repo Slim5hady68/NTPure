@@ -70,8 +70,9 @@ Both features are off by default on a fresh installation. They operate locally, 
 
 <p align="center">
   <a href="images/readme-shortcut-editor.webp"><img src="images/readme-shortcut-editor.webp" alt="Shortcut editor" width="48%"></a>
+  <a href="images/readme-sense.webp"><img src="images/readme-sense.webp" alt="NTPure-Sense browsing time statistics by website" width="48%"></a>
 </p>
-<p align="center"><sub>Shortcut editor</sub></p>
+<p align="center"><sub>Shortcut editor · Sense browsing statistics</sub></p>
 
 ## Features
 
