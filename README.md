@@ -1,8 +1,8 @@
-> **Test build only:** Install the signed CRX from this archive. The launcher still uses the live 3.1 website; the bundled website files are unchanged and must not be uploaded as a release. See [PREVIEW-NOTES.md](PREVIEW-NOTES.md).
-
-# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.2 Performance Preview 16
+# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.2
 
 **Rediscover, Resume, Personalise.**
+
+*Refined, optimised and designed around the way you browse.*
 
 A lightweight, mobile-first New Tab Page that makes everyday browsing simpler. Personalise your shortcuts, organise favourite websites and create a clean space that feels like your own.
 
@@ -44,7 +44,7 @@ Recall is off by default on a fresh installation. It operates locally and exclud
   <a href="images/readme-recall-group.webp"><img src="images/readme-recall-group.webp" alt="Recall with expanded website group and saved reading positions" width="48%"></a>
   <a href="images/readme-general-settings.webp"><img src="images/readme-general-settings.webp" alt="General settings with optional Recall features" width="48%"></a>
 </p>
-<p align="center"><sub>NTPure-Recall · General settings (on-device Preview 10 screenshots)</sub></p>
+<p align="center"><sub>NTPure-Recall · General settings</sub></p>
 
 <p align="center">
   <a href="images/readme-shortcuts-settings.webp"><img src="images/readme-shortcuts-settings.webp" alt="Shortcut grid layout settings" width="48%"></a>
@@ -60,9 +60,7 @@ Recall is off by default on a fresh installation. It operates locally and exclud
 
 ## Lightweight by design
 
-**A compact, event-driven extension** with no periodic background heartbeat. Recall limits local history to 200 pages for 14 days. RAM and battery usage vary by browser and device; the memory footprint of this preview is being evaluated on-device.
-
-**Just 41.4 KB** compressed — approximately 34% smaller than the first performance preview (62.3 KB). Lightweight code, optional features and no background polling for usage statistics.
+NTPure uses event-driven processing with no continuous background polling. On a Google Pixel 7 Pro running BareBrowser, testing observed a memory footprint of approximately **45 MB when the extension’s service worker was active**. The worker can suspend when idle. Actual memory usage varies with browsing activity, browser and device.
 
 ## Features
 
@@ -94,15 +92,15 @@ Save and open a new tab. A custom homepage setting alone does not replace the ne
 If your browser does not support a custom new tab URL, if NTPure does not work correctly using that setting, or if you want to use Recall, install the dedicated NTPure extension.
 
 
-1. [Download Preview 16 (CRX)](extension/NTPure-3.2-Preview16.crx).
+1. [Download NTPure (CRX)](extension/NTPure-3.2.crx).
 2. Install it using your browser's extension installation feature (direct CRX installation must be supported).
 3. Open a new tab. NTPure loads automatically, with no URL or additional configuration required.
 
 The extension is distributed through GitHub and is designed for compatible browsers such as BareBrowser on Android. Standard Chrome may restrict direct CRX installation. Disable any other new tab override before installing. Most website updates do not require an extension update.
 
-**Preview testing:** Install over earlier 3.2 previews without uninstalling. Downgrading may require uninstalling, which can erase Recall data.
+**Updating:** Install the new version over your existing NTPure extension without uninstalling. Downgrading may require uninstalling, which can erase Recall data.
 
-[Extension source ZIP](extension/NTPure-3.2-Preview16-source.zip).
+[Extension source ZIP](extension/NTPure-3.2-source.zip).
 
 ## Shortcuts and folders
 
@@ -147,51 +145,6 @@ Available browser storage determines how much image data can be saved.
 Use **Export backup** in Settings → Shortcuts to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
 
 NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data. Theme presets are stored locally and are not included in JSON backups; export your active appearance before clearing site data. Recall pages and reading positions are separate from website backups. The extension stores these locally and does not upload them. Recall may retain private information contained in page titles or URLs; common sensitive destinations are excluded, but not every sensitive page can be identified. Disable Recall to clear its saved data. See the [privacy policy](PRIVACY.md) for details.
-
-## What’s new in Performance Preview 16?
-
-- Avoided an unnecessary history refresh when opening the embedded Recall menu, rejected stale background scroll reports before reading saved history, and removed per-entry sorting allocations for already ordered history. No change to the menu appearance or Recall retention.
-
-- Reduced temporary history allocations using a single-pass sorted update and entry-level comparison instead of full-history JSON strings. Memory footprint is still under investigation on Android.
-
-- Reduced repeated history validation on foreground navigation, skipped unnecessary background-tab collection and avoided duplicate successful scroll-loading checks.
-- Expanded Recall groups reuse compact labels and count duplicate titles in one pass; visible layout remains identical.
-- In a synthetic full-history test, a two-page collection needed 203 URL constructions instead of 1,007. These are local test results, not Android performance measurements.
-
-- Swipe from the Recall title on the left or the top handle, with gentler dismissal animation and refresh suppression while Recall is open.
-
-- Settings and Shortcuts tab headers use a touch-aware swipe-to-dismiss gesture, with pull-to-refresh suppression while the panel is open.
-
-- Swipe down from the Settings header to dismiss; swipe down on the Recall handle to dismiss or slowly drag to resize. Close buttons remain.
-- Unpaired Recall cards fill their row, preserving every saved group and its most-recent-first order.
-
-- Version labels removed from Recall and the extension popup header; version remains in Settings. Recall header spacing reduced by 2 CSS pixels, retaining the original 44px button targets.
-
-- The shortcut editor now matches the blue settings theme, including the icon dropdown and Save, Cancel and Refresh buttons. Remove retains its red danger colour.
-
-- Shortcut Grid Layout now uses a continuous blue-bordered card, with consistent background and a subtle divider.
-
-- Smoked Glass controls are grouped within the selected style card, with compact spacing and no separate divider.
-
-- Recall retains up to 200 pages for 14 days, removing the oldest pages as either limit is reached.
-
-- Recall displays all remembered website groups by default, with scrolling as needed. Removed Show all / Show less and the duplicate Recall heading.
-
-- Smoked Glass intensity and edge shine colour now live inside the Icon style disclosure.
-- Matching blue-bordered groups for background, clock, controls, icon size and labels, backup, and Recall settings.
-- Settings UI is adapted by the extension on the existing hosted 3.1 page; the live site is unchanged.
-
-- Themed Quick Access disclosure matching the existing settings controls.
-- Wider Recall cards, smaller initial panel height and automatic resizing.
-- Settings footer identifies both the hosted website and extension version.
-- Icon pack importer omitted; individual custom images remain supported.
-
-- Event-driven background processing without a periodic heartbeat.
-- Optional direct Recall access: General → Optional features → Quick Access. The menu remains the default. A cog in the Recall header opens full NTPure Settings in direct mode. When Recall is disabled, N opens Settings.
-- Removed the alarms permission and unused extension artwork.
-- Reduced repeated URL parsing during Recall pruning and grouping.
-- Avoided unnecessary settings reads, dashboard redraws and inactive-window tab queries.
-- Retained Preview 1 improvements, the original extension ID and existing Recall storage keys.
 
 ## Credits
 

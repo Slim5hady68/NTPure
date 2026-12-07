@@ -14,7 +14,7 @@ Optional reading-position memory requests scripting and HTTP(S) website access. 
 
 ## Extension permissions and local storage
 
-The extension uses tabs, idle and storage permissions to identify foreground pages while the browser is active and retain preferences and Recall data. It accesses the official NTPure pages to integrate settings and Quick Access. Optional scripting and website access are requested only for reading-position memory. Recall data is not sent to a server or included in website configuration backups. Recall can be disabled in NTPure Settings → General → Optional features. On upgrade to Preview 2, old Sense statistics are deleted.
+The extension uses tabs, idle and storage permissions to identify foreground pages while the browser is active and retain preferences and Recall data. It accesses the official NTPure pages to integrate settings and Quick Access. Optional scripting and website access are requested only for reading-position memory. Recall data is not sent to a server or included in website configuration backups. Recall can be disabled in NTPure Settings → General → Optional features. On upgrade, previously collected legacy usage statistics are deleted.
 
 ## External services
 
