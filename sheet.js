@@ -12,7 +12,7 @@
       backdrop.hidden = false;
       panel.inert = false;
       panel.setAttribute('aria-hidden','false');
-      requestAnimationFrame(() => panel.classList.add('is-open'));
+      requestAnimationFrame(() => { if (open) panel.classList.add('is-open'); });
       closeButton.focus({preventScroll:true});
     } else {
       panel.classList.remove('is-open');
@@ -39,7 +39,9 @@
     if (event.data?.type === 'ntpure-wallpaper-dim') window.applyNtpWallpaperDarkness?.(event.data.value);
     if (event.data?.type === 'ntpam-settings-height' && Number.isFinite(event.data.height)) {
       const desired=Math.max(240,Math.ceil(event.data.height)+36);
-      panel.style.setProperty('--ntpam-sheet-height',Math.min(desired,window.innerHeight-2)+'px');
+      // CSS already caps the height against the live viewport. Keep the
+      // intrinsic height so a toolbar/viewport change cannot leave a stale cap.
+      panel.style.setProperty('--ntpam-sheet-height',desired+'px');
     }
   });
   trigger.addEventListener('click',() => setOpen(true));
