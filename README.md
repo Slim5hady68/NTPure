@@ -1,4 +1,4 @@
-# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.2.1
+# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.2.2
 
 **Rediscover, Resume, Personalise.**
 
@@ -92,7 +92,7 @@ Save and open a new tab. A custom homepage setting alone does not replace the ne
 If your browser does not support a custom new tab URL, if NTPure does not work correctly using that setting, or if you want to use Recall, install the dedicated NTPure extension.
 
 
-1. [Download NTPure (CRX)](https://slim5hady68.github.io/NTPure/extension/NTPure-3.2.1.crx).
+1. [Download NTPure (CRX)](https://slim5hady68.github.io/NTPure/extension/NTPure-3.2.2.crx).
 2. Install it using your browser's extension installation feature (direct CRX installation must be supported).
 3. Open a new tab. NTPure loads automatically, with no URL or additional configuration required.
 
@@ -100,7 +100,7 @@ The extension is distributed through GitHub and is designed for compatible brows
 
 **Updating:** Install the new version over your existing NTPure extension without uninstalling. Downgrading may require uninstalling, which can erase Recall data.
 
-[Extension source ZIP](https://slim5hady68.github.io/NTPure/extension/NTPure-3.2.1-source.zip).
+[Extension source ZIP](https://slim5hady68.github.io/NTPure/extension/NTPure-3.2.2-source.zip).
 
 ## Shortcuts and folders
 
@@ -145,6 +145,12 @@ Available browser storage determines how much image data can be saved.
 Use **Export backup** in Settings → Shortcuts to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed.
 
 NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data. Theme presets are stored locally and are not included in JSON backups; export your active appearance before clearing site data. Recall pages and reading positions are separate from website backups. The extension stores these locally and does not upload them. Recall may retain private information contained in page titles or URLs; common sensitive destinations are excluded, but not every sensitive page can be identified. Disable Recall to clear its saved data. See the [privacy policy](PRIVACY.md) for details.
+
+## Licence
+
+NTPure and NTPure-Recall source code are licensed under the [GNU General Public License v3.0](LICENSE).
+
+See [Branding Guidelines](BRANDING.md) for use of the NTPure name, logos and visual identity. Third-party website logos and favicons remain subject to their respective owners' rights.
 
 ## Credits
 
