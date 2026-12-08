@@ -1,8 +1,15 @@
 # <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.2.2
 
-**Rediscover, Resume, Personalise.**
+**NTPure — Built around the P.A.L.M. philosophy.**
 
-*Refined, optimised and designed around the way you browse.*
+**P**ractical · **A**daptable · **L**ightweight · **M**inimalist
+
+*Designed to fit in the palm of your hand.*
+
+- **Practical:** Get straight to your favourite websites and pick up where you left off with optional Recall.
+- **Adaptable:** Make the layout, icons and appearance your own.
+- **Lightweight:** Efficient, event-driven processing with optional features.
+- **Minimalist:** A clean, uncluttered start page with no unnecessary distractions.
 
 A lightweight, mobile-first New Tab Page that makes everyday browsing simpler. Personalise your shortcuts, organise favourite websites and create a clean space that feels like your own.
 
