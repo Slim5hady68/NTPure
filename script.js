@@ -71,7 +71,7 @@ document.addEventListener("pointerdown",event=>{if(!iconSourcePicker.contains(ev
 iconSourceTrigger.addEventListener("keydown",event=>{if(event.key==="Escape")closeIconSourcePicker();});
 iconSource.addEventListener("change",syncIconSourcePicker);
 syncIconSourcePicker();
-document.getElementById("refresh-icon").addEventListener("click",()=>{try{const url=new URL(normaliseUrl(urlInput.value));iconVersions.set(url.hostname,Date.now());if(iconSource.value==="legacy"){updateIconEditor();return;}iconPreview.hidden=false;loadWebsiteIcon(iconPreview,url,()=>{iconPreview.hidden=true;},true,iconSource.value);}catch{}});
+document.getElementById("refresh-icon").addEventListener("click",()=>{try{const url=new URL(normaliseUrl(urlInput.value));iconVersions.delete(url.hostname);iconVersions.set(url.hostname,Date.now());if(iconVersions.size>200)iconVersions.delete(iconVersions.keys().next().value);if(iconSource.value==="legacy"){updateIconEditor();return;}iconPreview.hidden=false;loadWebsiteIcon(iconPreview,url,()=>{iconPreview.hidden=true;},true,iconSource.value);}catch{}});
 urlInput.addEventListener("input", () => { if(iconSource.value !== "upload") updateIconEditor(); });
 iconUpload.addEventListener("change", async () => {
   const file = iconUpload.files?.[0]; if (!file) return;
@@ -98,6 +98,7 @@ let highlightedTarget = null;
 function cancelPendingNavigation() { /* Navigation is now immediate. */ }
 
 function positionEditModeBar() {
+  if(preferences.layoutStyle==="grouped")return;
   const bar=document.getElementById('edit-mode-bar');
   const grid=document.getElementById('shortcuts');
   if(bar.hidden || !grid) return;
@@ -126,7 +127,7 @@ function loadSites() {
 
     if (Array.isArray(saved) && saved.length >= 8 && saved.length <= 90) {
       const cleanSite = (site, allowFolder=true) => {
-        if(allowFolder && site?.type==="folder" && typeof site.name==="string" && Array.isArray(site.items)) return {type:"folder",name:site.name.slice(0,30),items:site.items.slice(0,24).map(x=>cleanSite(x,false)).filter(Boolean)};
+        if(allowFolder && site?.type==="folder" && typeof site.name==="string" && Array.isArray(site.items)) return {type:"folder",name:site.name.slice(0,30),...NTPureGroups.id(site),items:site.items.slice(0,24).map(x=>cleanSite(x,false)).filter(Boolean)};
         if (!site || typeof site.name !== "string" ||
             typeof site.url !== "string") return null;
 
@@ -134,7 +135,7 @@ function loadSites() {
           const url = new URL(site.url);
           if (!["https:", "http:"].includes(url.protocol)) return null;
 
-          return { name: site.name, url: url.href, ...iconChoice(site), ...tileChoice(site) };
+          return { name: site.name, url: url.href, ...iconChoice(site), ...tileChoice(site), ...NTPureGroups.id(site) };
         } catch {
           return null;
         }
@@ -168,6 +169,17 @@ function normaliseUrl(value) {
   return url.href;
 }
 
+function fillGroupSelect(select, site, fallback="general") {
+  select.replaceChildren(...NTPureGroups.list(preferences.groups).map(g=>new Option(g.name,g.id)));
+  select.value=site ? NTPureGroups.groupOf(site,preferences.groups) : fallback;
+}
+let pendingGroup="general";
+function openGroupedItem(absolute, group="general") {
+  activePage=Math.floor(absolute/18);
+  sites=allSites.slice(activePage*18,activePage*18+18);
+  pendingGroup=group;
+  openModal(absolute%18);
+}
 function openModal(index = null) {
   cancelPendingNavigation();
   editingIndex = index;
@@ -177,6 +189,8 @@ function openModal(index = null) {
   if(site?.type==="folder"){openFolder(index,true);return;}
   document.getElementById("add-type").hidden=!!site || index===null;
   selectAddType(false);
+  document.getElementById("shortcut-group-wrap").hidden=preferences.layoutStyle!=="grouped";
+  fillGroupSelect(document.getElementById("shortcut-group"),site,pendingGroup);
 
   title.textContent = site ? "Edit shortcut" : index===null ? "Add shortcut" : "Add to grid";
   nameInput.value = site ? site.name : "";
@@ -271,8 +285,10 @@ form.addEventListener("submit", event => {
   }
   if (iconSource.value === "legacy" && legacyIcon) custom={iconUrl:legacyIcon};
   if(providerChoices.includes(iconSource.value)) custom={iconSource:iconSource.value};
-  sites[index] = { name, url, ...custom, ...(!tileAuto.checked?{tileColor:tileColor.value}:{}) };
-  saveSites();
+  const groupId=preferences.layoutStyle==="grouped"?document.getElementById("shortcut-group").value:sites[index]?.groupId;
+  const previous=sites[index];
+  sites[index] = { name, url, ...custom, ...(!tileAuto.checked?{tileColor:tileColor.value}:{}), ...NTPureGroups.id({groupId}) };
+  try{saveSites();}catch{sites[index]=previous;allSites.splice(activePage*18,18,...sites);error.textContent="Unable to save shortcut. Storage may be full.";return;}
   render();
   closeModal();
 });
@@ -280,14 +296,16 @@ form.addEventListener("submit", event => {
 removeButton.addEventListener("click", () => {
   if (editingIndex === null) return;
 
+  const previous=sites[editingIndex];
   sites[editingIndex] = null;
-  saveSites();
+  try{saveSites();}catch{sites[editingIndex]=previous;allSites.splice(activePage*18,18,...sites);error.textContent="Unable to remove shortcut.";return;}
   render();
   closeModal();
 });
 
 // Prefer tile artwork, with Google as a fallback. No privileged requests.
 const iconVersions = new Map();
+const slotIconKeys=new WeakMap();
 function remoteFavicon(host) { return 'https://logos.kiwibrowser.com/' + encodeURIComponent(host.replace(/^www\./i,'')); }
 // Persistent, bounded icon cache, independent of application updates.
 const ICON_CACHE_KEY='ntpure-icon-cache-v2';
@@ -303,16 +321,16 @@ function saveIcon(key,value){
 }
 function probeIcon(src){return new Promise(resolve=>{
   const im=new Image(); im.crossOrigin='anonymous';
-  const timer=setTimeout(()=>resolve(null),2500);
-  im.onerror=()=>{clearTimeout(timer);resolve(null);};
-  im.onload=()=>{clearTimeout(timer);try{
-    if(im.naturalWidth<16||im.naturalHeight<16)return resolve(null);
-    const c=document.createElement('canvas'); const scale=Math.min(1,128/Math.max(im.naturalWidth,im.naturalHeight));
+  let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);im.onload=im.onerror=null;im.removeAttribute('src');resolve(value);};
+  const timer=setTimeout(()=>finish(null),2500);
+  im.onerror=()=>finish(null);
+  im.onload=()=>{let c;try{
+    if(im.naturalWidth<16||im.naturalHeight<16)return finish(null);
+    c=document.createElement('canvas');const scale=Math.min(1,128/Math.max(im.naturalWidth,im.naturalHeight));
     c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));
-    const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);
-    const data=c.toDataURL('image/png');if(data.length>45000)return resolve(null);
-    resolve({src:data,score:Math.min(im.naturalWidth,im.naturalHeight)});
-  }catch{resolve(null);}};im.src=src;
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const data=c.toDataURL('image/png');finish(data.length>45000?null:{src:data,score:Math.min(im.naturalWidth,im.naturalHeight)});
+  }catch{finish(null);}finally{if(c)c.width=c.height=0;}};im.src=src;
 });}
 function loadWebsiteIcon(img,url,failed,refresh=false,source='favicon'){
   const host=url.hostname,key=host+'|'+source,token={};iconTokens.set(img,token);
@@ -348,8 +366,7 @@ function tileBrand(host) {
 function analyseTileImage(image) {
   const c=document.createElement('canvas'); c.width=c.height=48;
   const ctx=c.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(image,0,0,48,48);
-  const d=ctx.getImageData(0,0,48,48).data;
+  let d;try{ctx.drawImage(image,0,0,48,48);d=ctx.getImageData(0,0,48,48).data;}finally{c.width=c.height=0;}
   let opaque=0, light=0, dark=0; const edges=new Map(), colors=new Map();
   for(let y=0;y<48;y++)for(let x=0;x<48;x++){
     const i=(y*48+x)*4;if(d[i+3]<240)continue;opaque++;
@@ -359,8 +376,8 @@ function analyseTileImage(image) {
     colors.set(k,(colors.get(k)||0)+1);
     if(x<4||x>43||y<4||y>43)edges.set(k,(edges.get(k)||0)+1);
   }
-  const edge=[...edges.entries()].sort((a,b)=>b[1]-a[1])[0];
-  const dominant=[...colors.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const most=map=>{let best;for(const pair of map)if(!best||pair[1]>best[1])best=pair;return best;};
+  const edge=most(edges),dominant=most(colors);
   if(edge&&edge[1]>180)return {bg:'rgb('+edge[0]+')',full:true};
   if(opaque>1200&&dominant&&dominant[1]>opaque*.55&&dominant[0].split(',').map(Number).some((v,i,a)=>Math.max(...a)-Math.min(...a)>65))return {bg:'rgb('+dominant[0]+')',full:true};
   return {bg:light>dark*2?'#25262b':'#ffffff',full:opaque>2150};
@@ -385,8 +402,10 @@ function adaptTile(tile,img,site){
       const job=new Promise(resolve=>{
         if(site.iconData){try{resolve(analyseTileImage(img));}catch{resolve(fallback);}return;}
         const probe=new Image();probe.crossOrigin='anonymous';
-        probe.onload=()=>{try{resolve(analyseTileImage(probe));}catch{resolve(fallback);}};
-        probe.onerror=()=>resolve(fallback);probe.src=key;
+        let done=false;const finish=result=>{if(done)return;done=true;clearTimeout(timer);probe.onload=probe.onerror=null;probe.removeAttribute('src');resolve(result);};
+        const timer=setTimeout(()=>finish(fallback),2500);
+        probe.onload=()=>{try{finish(analyseTileImage(probe));}catch{finish(fallback);}};
+        probe.onerror=()=>finish(fallback);probe.src=key;
       });
       if(tileAnalysisCache.size>=80)tileAnalysisCache.delete(tileAnalysisCache.keys().next().value);
       tileAnalysisCache.set(key,job);
@@ -423,16 +442,64 @@ function makeIcon(site) {
   return icon;
 }
 
+function renderGrouped() {
+  const scroll=window.scrollY;
+  const previousIcons=new Map();
+  for(const slot of shortcuts.querySelectorAll(".slot[data-site-url]")){
+    const icon=slot.querySelector(".icon");
+    if(icon)previousIcons.set(slot.dataset.siteUrl+"|"+slotIconKeys.get(slot),icon);
+  }
+  const groups=NTPureGroups.list(preferences.groups);
+  const entries=new Map(groups.map(g=>[g.id,[]]));
+  allSites.forEach((site,i)=>{if(site)entries.get(NTPureGroups.groupOf(site,preferences.groups)).push([site,i]);});
+  const fragment=document.createDocumentFragment();
+  const firstFree=()=>{
+    const capacity=preferences.gridColumns*preferences.gridRows;
+    let i=allSites.findIndex((site,i)=>!site && i%18<capacity && Math.floor(i/18)<preferences.pageCount);
+    if(i<0)i=allSites.indexOf(null);
+    return i;
+  };
+  const canAdd=firstFree()>=0;
+  for(const group of groups){
+    const items=entries.get(group.id);
+    if(!items.length && !editMode && groups.length>1 && group.id==="general")continue;
+    const section=document.createElement("section");section.className="shortcut-group";
+    const heading=document.createElement("h2");heading.textContent=group.name;section.append(heading);
+    const grid=document.createElement("div");grid.className="group-grid";
+    for(const [site,i] of items){
+      const slot=document.createElement("button");slot.type="button";slot.className="slot";slot.dataset.index=String(i);
+      slot.setAttribute("aria-label",site.name);
+      if(site.type!=="folder")slot.dataset.siteUrl=site.url;
+      slotIconKeys.set(slot,(site.iconData||site.iconUrl||"")+"|"+(site.tileColor||"")+"|"+(site.iconSource||"")+"|"+preferences.iconStyle+"|"+(site.type!=="folder"?iconVersions.get(new URL(site.url).hostname)||"":""));
+      const key=site.url+"|"+slotIconKeys.get(slot);
+      slot.append(previousIcons.get(key)||makeIcon(site));previousIcons.delete(key);
+      const label=document.createElement("span");label.className="label";label.textContent=site.name;slot.append(label);
+      slot.onclick=()=>{if(editMode||site.type==="folder"){activePage=Math.floor(i/18);sites=allSites.slice(activePage*18,activePage*18+18);if(site.type==="folder")openFolder(i%18,editMode);else openGroupedItem(i,group.id);}else location.assign(site.url);};
+      slot.oncontextmenu=e=>{e.preventDefault();openGroupedItem(i,group.id);};
+      grid.append(slot);
+    }
+    if(canAdd){
+      const add=document.createElement("button");add.type="button";add.className="slot empty";add.setAttribute("aria-label","Add shortcut to "+group.name);
+      const icon=document.createElement("div");icon.className="icon";icon.textContent="+";
+      const label=document.createElement("span");label.className="label";label.textContent="Add";
+      add.append(icon,label);
+      add.onclick=()=>{const i=firstFree();if(i>=0)openGroupedItem(i,group.id);};grid.append(add);
+    }
+    section.append(grid);fragment.append(section);
+  }
+  shortcuts.replaceChildren(fragment);if(scroll)window.scrollTo(0,scroll);
+}
 function render() {
   renderDots();
+  if(preferences.layoutStyle==="grouped"){renderGrouped();return;}
   // Keep already-loaded icon elements when rebuilding the grid.
   // Moving an existing image node avoids resetting its loading state.
   const previousIcons = new Map();
   for (const oldSlot of shortcuts.children) {
     const oldUrl = oldSlot.dataset.siteUrl;
     const oldIcon = oldSlot.querySelector(".icon");
-    if (oldUrl && oldIcon && !previousIcons.has(oldUrl + "|" + (oldSlot.dataset.iconKey || ""))) {
-      previousIcons.set(oldUrl + "|" + (oldSlot.dataset.iconKey || ""), oldIcon);
+    if (oldUrl && oldIcon && !previousIcons.has(oldUrl + "|" + (slotIconKeys.get(oldSlot) || ""))) {
+      previousIcons.set(oldUrl + "|" + (slotIconKeys.get(oldSlot) || ""), oldIcon);
     }
   }
   const fragment = document.createDocumentFragment();
@@ -442,6 +509,10 @@ function render() {
     const slot = document.createElement("div");
     slot.className = "slot";
     slot.dataset.index = String(i);
+    slot.tabIndex = 0;
+    slot.setAttribute("role","button");
+    slot.setAttribute("aria-label",site?.name || "Add shortcut");
+    slot.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!event.repeat)slot.click();}});
 
     const label = document.createElement("span");
     label.className = "label";
@@ -459,10 +530,10 @@ function render() {
       slot.addEventListener("click", () => openModal(i));
     } else {
       if(site.type!=="folder")slot.dataset.siteUrl = site.url;
-      slot.dataset.iconKey = (site.iconData || site.iconUrl || "") + "|" + (site.tileColor || "") + "|" + (site.iconSource || "") + "|" + preferences.iconStyle + "|" + (site.type!=="folder" ? iconVersions.get(new URL(site.url).hostname)||"" : "");
-      const cachedIcon = site.type==="folder"?null:previousIcons.get(site.url + "|" + slot.dataset.iconKey);
+      slotIconKeys.set(slot,(site.iconData || site.iconUrl || "") + "|" + (site.tileColor || "") + "|" + (site.iconSource || "") + "|" + preferences.iconStyle + "|" + (site.type!=="folder" ? iconVersions.get(new URL(site.url).hostname)||"" : ""));
+      const cachedIcon = site.type==="folder"?null:previousIcons.get(site.url + "|" + slotIconKeys.get(slot));
       slot.append(cachedIcon || makeIcon(site));
-      previousIcons.delete(site.url + "|" + slot.dataset.iconKey);
+      previousIcons.delete(site.url + "|" + slotIconKeys.get(slot));
 
       label.textContent = site.name;
       slot.appendChild(label);
@@ -566,7 +637,7 @@ function render() {
           if(merge && sites[i]?.type!=="folder" && sites[destination]){
             const dest=sites[destination];
             if(dest.type==="folder" && dest.items.length<24){dest.items.push(sites[i]);sites[i]=null;}
-            else if(dest.type!=="folder"){sites[destination]={type:"folder",name:"Folder",items:[dest,sites[i]]};sites[i]=null;}
+            else if(dest.type!=="folder"){sites[destination]={type:"folder",name:"Folder",...NTPureGroups.id(dest),items:[dest,sites[i]]};sites[i]=null;}
           }else [sites[i], sites[destination]] = [sites[destination], sites[i]];
           try{saveSites();}catch{sites=JSON.parse(before);allSites.splice(activePage*18,18,...sites);alert("Unable to save changes. Storage may be full.");}
           render();
@@ -661,9 +732,11 @@ const clockDate = document.getElementById("clock-date");
 let preferences = { showClock: true, gridColumns: 4, gridRows: 2, gridBottomPosition: 80, iconSize: "medium", showLabels: true, iconStyle: "floating" };
 
 function loadPreferences() {
-  const oldLayout = `${activePage}|${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconStyle}`;
+  const oldLayout = `${preferences.layoutStyle}|${JSON.stringify(preferences.groups)}|${activePage}|${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconStyle}`;
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch {}
+  preferences.layoutStyle=saved.layoutStyle==="grouped"?"grouped":"standard";
+  preferences.groups=NTPureGroups.clean(saved.groups);
   preferences.showClock = typeof saved.showClock === "boolean" ? saved.showClock : true;
   preferences.gridColumns = [4,5,6].includes(Number(saved.gridColumns)) ? Number(saved.gridColumns) : 4;
   preferences.gridRows = [1,2,3].includes(Number(saved.gridRows)) ? Number(saved.gridRows) : 2;
@@ -689,7 +762,7 @@ cogColor: /^#[0-9a-f]{6}$/i.test(saved.cogColor || "") ? saved.cogColor : "#a0a0
   scheduleClock();
   applyShortcutAppearance();
   applyWallpaper();
-  const newLayout = `${activePage}|${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconStyle}`;
+  const newLayout = `${preferences.layoutStyle}|${JSON.stringify(preferences.groups)}|${activePage}|${preferences.gridColumns}|${preferences.gridRows}|${preferences.iconStyle}`;
   if(oldLayout!==newLayout||!shortcuts.children.length)render();else renderDots();
 }
 function applyShortcutAppearance() {
@@ -702,7 +775,12 @@ function applyShortcutAppearance() {
   shortcuts.style.setProperty("--grid-columns", String(preferences.gridColumns));
   shortcuts.style.setProperty("--grid-lift", String((80 - preferences.gridBottomPosition) * 0.5) + "vh");
   shortcuts.style.setProperty("--chosen-icon",preferences.iconSize+"px");
+  const wideWidth=24+preferences.gridColumns*Math.max(100,preferences.iconSize+36)+(preferences.gridColumns-1)*preferences.gapX;
+  shortcuts.style.setProperty("--wide-grid-width",wideWidth+"px");
+  shortcuts.style.setProperty("--wide-group-width",Math.max(520,Math.min(900,wideWidth))+"px");
+  document.documentElement.style.setProperty("--landscape-clock-size",preferences.clockSize+"px");
   shortcuts.dataset.iconStyle = preferences.iconStyle;
+  document.body.classList.toggle("grouped-layout",preferences.layoutStyle==="grouped");
   shortcuts.style.setProperty("--glass-smoke",preferences.glassSmoke/100);
   shortcuts.style.setProperty("--glass-shine",preferences.glassShine);
   shortcuts.classList.toggle("hide-labels", !preferences.showLabels);
@@ -794,15 +872,16 @@ window.addEventListener("storage", event => {
 
 function renderDots(){
   const nav=document.getElementById('page-dots');
+  if(preferences.layoutStyle==='grouped'){nav.hidden=true;nav.replaceChildren();return;}
   const populated=Array.from({length:preferences.pageCount},(_,i)=>i).filter(i=>(i===activePage?sites:allSites.slice(i*18,i*18+18)).some(Boolean));
   nav.hidden=populated.length<=1;
   nav.replaceChildren();
   if(nav.hidden)return;
   for(const i of populated){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Page '+(i+1));b.setAttribute('aria-current',String(i===activePage));b.onclick=()=>switchPage(i);nav.append(b);}
 }
-function switchPage(i){if(i<0||i>=preferences.pageCount||i===activePage||!modal.hidden)return;activePage=i;sites=allSites.slice(i*18,i*18+18);render();if(editMode)positionEditModeBar();}
+function switchPage(i){if(preferences.layoutStyle==='grouped'||i<0||i>=preferences.pageCount||i===activePage||!modal.hidden)return;activePage=i;sites=allSites.slice(i*18,i*18+18);render();if(editMode)positionEditModeBar();}
 let swipe=null;let swipeBlock=0;
-document.querySelector('main').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.target.closest('button')&&!editMode)swipe={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};});
+document.querySelector('main').addEventListener('pointerdown',e=>{if(preferences.layoutStyle!=='grouped'&&e.pointerType==='touch'&&!e.target.closest('button')&&!editMode)swipe={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};});
 document.querySelector('main').addEventListener('pointerup',e=>{if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(performance.now()-swipe.t<430&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&preferences.pageCount>1){swipeBlock=performance.now()+500;switchPage(activePage+(dx<0?1:-1));}swipe=null;},true);
 document.querySelector('main').addEventListener('pointercancel',()=>swipe=null);
 document.querySelector('main').addEventListener('click',e=>{if(performance.now()<swipeBlock){e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -931,6 +1010,7 @@ function initFolders(){
      const r=panel.getBoundingClientRect();
      if(x<r.left||x>r.right||y<r.top||y>r.bottom){
        overlay.classList.add('folder-drag-out');
+       if(preferences.layoutStyle==='grouped')return null;
        return Array.from(shortcuts.children).find(el=>{const q=el.getBoundingClientRect();return !sites[Number(el.dataset.index)]&&x>=q.left&&x<=q.right&&y>=q.top&&y<=q.bottom;})||null;
      }
      overlay.classList.remove('folder-drag-out');
@@ -941,10 +1021,11 @@ function initFolders(){
    b.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const d=Math.hypot(e.clientX-x0,e.clientY-y0);if(!armed){if(d>12)finish(e,true);return;}if(d>9&&!drag){drag=true;ghost=b.firstElementChild.cloneNode(true);ghost.classList.add('folder-drag-ghost');document.body.append(ghost);row.classList.remove('folder-drop-target');}if(!drag)return;e.preventDefault();ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';clearMark();marked=target(e.clientX,e.clientY);marked?.classList.add('folder-drop-target');});
    b.addEventListener('pointerup',e=>finish(e,false));for(const type of ['pointercancel','lostpointercapture'])b.addEventListener(type,e=>finish(e,true));b.addEventListener('contextmenu',e=>e.preventDefault());
  }
- function refresh(){const f=current();if(!f||f.type!=='folder'){overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').disabled=f.items.length>0;const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>{if(!b.dataset.suppress)location.assign(item.url);};bindFolderDrag(b,row,j);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{const dest=sites.findIndex((x,k)=>!x&&k<preferences.gridColumns*preferences.gridRows);if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}sites[dest]=f.items.splice(j,1)[0];commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
+ function refresh(){const f=current();if(!f||f.type!=='folder'){overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-group-wrap').hidden=preferences.layoutStyle!=='grouped';fillGroupSelect($('folder-group'),f);$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').disabled=f.items.length>0;const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>{if(!b.dataset.suppress)location.assign(item.url);};bindFolderDrag(b,row,j);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{const dest=sites.findIndex((x,k)=>!x&&(preferences.layoutStyle==='grouped'||k<preferences.gridColumns*preferences.gridRows));if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}const moved=f.items.splice(j,1)[0];if(preferences.layoutStyle==='grouped'&&!moved.groupId)Object.assign(moved,NTPureGroups.id(f));sites[dest]=moved;commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
  window.openFolder=(i,edit)=>{index=i;managing=edit;overlay.hidden=false;$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
- $('folder-create-form').onsubmit=e=>{e.preventDefault();const i=editingIndex,name=$('new-folder-name').value.trim();if(i===null||sites[i])return;if(!name){$('folder-create-error').textContent='Enter a folder name.';return;}sites[i]={type:'folder',name,items:[]};if(commit()){closeModal();window.openFolder(i,false);}else $('folder-create-error').textContent='Unable to save folder.';};
+ $('folder-create-form').onsubmit=e=>{e.preventDefault();const i=editingIndex,name=$('new-folder-name').value.trim();if(i===null||sites[i])return;if(!name){$('folder-create-error').textContent='Enter a folder name.';return;}sites[i]={type:'folder',name,items:[],...NTPureGroups.id({groupId:preferences.layoutStyle==='grouped'?pendingGroup:null})};if(commit()){closeModal();window.openFolder(i,false);}else $('folder-create-error').textContent='Unable to save folder.';};
  $('folder-close').onclick=()=>overlay.hidden=true;overlay.onclick=e=>{if(e.target===overlay)overlay.hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.hidden=true;});$('folder-edit').onclick=()=>{managing=true;refresh();};
+ $('folder-group').onchange=()=>{const f=current();if(!f)return;delete f.groupId;Object.assign(f,NTPureGroups.id({groupId:$('folder-group').value}));commit();refresh();};
  $('folder-rename').onclick=()=>{const name=$('folder-name').value.trim();if(name){current().name=name;commit();refresh();}};
  $('folder-move').onclick=()=>{const k=Number($('folder-pick').value),x=sites[k];if(!x||x.type==='folder'||current().items.length>=24)return;current().items.push(x);sites[k]=null;commit();refresh();};
  $('folder-add').onclick=()=>{try{const name=$('folder-new-name').value.trim();if(!name)throw Error();const url=normaliseUrl($('folder-new-url').value);if(current().items.length>=24)return;current().items.push({name,url});commit();$('folder-new-name').value='';$('folder-new-url').value='';refresh();}catch{$('folder-status').textContent='Enter a name and valid website URL.';}};

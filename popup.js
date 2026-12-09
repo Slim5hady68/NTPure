@@ -12,6 +12,8 @@ function readPreferences() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch {}
   return {
+    layoutStyle:saved.layoutStyle==="grouped"?"grouped":"standard",
+    groups:NTPureGroups.clean(saved.groups),
     showClock: typeof saved.showClock === "boolean" ? saved.showClock : true,
     gridColumns: [4,5,6].includes(Number(saved.gridColumns)) ? Number(saved.gridColumns) : 4,
     gridRows: [1,2,3].includes(Number(saved.gridRows)) ? Number(saved.gridRows) : 2,
@@ -86,7 +88,7 @@ function readSites() {
   return Array(TOTAL_SLOTS).fill(null);
 }
 function exportBackup() {
-  const backup = { app: "NTPure", backupVersion: 2, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
+  const backup = { app: "NTPure", backupVersion: 2, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -102,7 +104,7 @@ function validateBackup(data) {
   if (!data || !["NTPure", "NTP-Am"].includes(data.app) || ![1,2].includes(data.backupVersion) || !Array.isArray(data.shortcuts) || ![8, 10, 12, 18, 90].includes(data.shortcuts.length)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
   const validateSite = (site, allowFolder=true) => {
     if (site === null) return null;
-    if(allowFolder && site?.type === "folder" && typeof site.name === "string" && Array.isArray(site.items) && site.items.length<=24 && site.items.every(x=>x && x.type!=="folder")) return {type:"folder",name:site.name.slice(0,30),items:site.items.map(x=>validateSite(x,false))};
+    if(allowFolder && site?.type === "folder" && typeof site.name === "string" && Array.isArray(site.items) && site.items.length<=24 && site.items.every(x=>x && x.type!=="folder")) return {type:"folder",name:site.name.slice(0,30),...NTPureGroups.id(site),items:site.items.map(x=>validateSite(x,false))};
     if (!site || typeof site.name !== "string" || typeof site.url !== "string") throw new Error("The backup contains an invalid shortcut.");
     const url = new URL(site.url);
     if (!["http:", "https:"].includes(url.protocol) || !url.hostname.includes(".")) throw new Error("The backup contains an invalid website address.");
@@ -116,12 +118,14 @@ function validateBackup(data) {
       if (imageUrl.protocol !== "https:") throw new Error("Icon URLs must use HTTPS.");
       custom.iconUrl = imageUrl.href;
     }
-    return { name: site.name.slice(0, 30), url: url.href, ...custom, ...(["kiwi","google","website"].includes(site.iconSource)?{iconSource:site.iconSource}:{}), ...(/^#[0-9a-f]{6}$/i.test(site.tileColor||"")?{tileColor:site.tileColor}:{}) };
+    return { name: site.name.slice(0, 30), url: url.href, ...custom, ...NTPureGroups.id(site), ...(["kiwi","google","website"].includes(site.iconSource)?{iconSource:site.iconSource}:{}), ...(/^#[0-9a-f]{6}$/i.test(site.tileColor||"")?{tileColor:site.tileColor}:{}) };
   };
   const shortcuts=data.shortcuts.map(x=>validateSite(x));
   while (shortcuts.length < TOTAL_SLOTS) shortcuts.push(null);
   const raw = data.preferences || {};
   const preferences = {
+    layoutStyle:raw.layoutStyle==="grouped"?"grouped":"standard",
+    groups:NTPureGroups.clean(raw.groups),
     showClock: typeof raw.showClock === "boolean" ? raw.showClock : true,
     gridColumns: [4,5,6].includes(Number(raw.gridColumns)) ? Number(raw.gridColumns) : 4,
     gridRows: [1,2,3].includes(Number(raw.gridRows)) ? Number(raw.gridRows) : 2,
@@ -160,6 +164,7 @@ backupInput.addEventListener("change", async () => {
     if (!window.confirm("Restore this NTPure backup? Your current shortcuts, preferences and wallpaper will be replaced.")) { setStatus("Restore cancelled."); return; }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(restored.shortcuts));
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(restored.preferences));
+    if(["light","dark"].includes(data.menuTheme)){localStorage.setItem("ntpure-menu-theme",data.menuTheme);window.dispatchEvent(new Event("ntpure-menu-theme-restored"));}
     if(restored.wallpaper)localStorage.setItem(WALLPAPER_KEY,JSON.stringify(restored.wallpaper));else localStorage.removeItem(WALLPAPER_KEY);
     showClock.checked = restored.preferences.showClock;
     updateColumnButtons(restored.preferences.gridColumns);
@@ -168,7 +173,7 @@ backupInput.addEventListener("change", async () => {
     syncIconSize(restored.preferences.iconSize);
     labelsToggle.checked = restored.preferences.showLabels;
     iconStyleSelect.value = restored.preferences.iconStyle;
-    syncGlass(); syncAdvanced(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); setStatus("Backup restored successfully.");
+    syncGlass(); syncAdvanced(); syncGroups(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); setStatus("Backup restored successfully.");
   } catch (err) { setStatus(err.message || "Could not read that backup file.", true); }
 });
 
@@ -214,3 +219,36 @@ cogHex.addEventListener('input',()=>{if(/^#?[0-9a-f]{6}$/i.test(cogHex.value.tri
 cogHex.addEventListener('change',applyCogHex);cogHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(applyCogHex())cogHex.blur();}});
 
 document.getElementById('cogSize').addEventListener('input',e=>{const n=Number(e.target.value);document.getElementById('cogSize-out').textContent=n+' px';savePreference('cogSize',n);});
+
+const layoutButtons=[...document.querySelectorAll("[data-layout]")];
+const groupList=document.getElementById("group-list");
+const newGroup=document.getElementById("new-group-name");
+const addGroup=document.getElementById("add-group");
+function syncGroups(){
+  const prefs=readPreferences(), grouped=prefs.layoutStyle==="grouped";
+  layoutButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.layout===prefs.layoutStyle)));
+  document.getElementById("group-options").hidden=!grouped;
+  document.getElementById("standard-layout-controls").hidden=grouped;
+  document.getElementById("standard-layout-hint").hidden=grouped;
+  groupList.replaceChildren();
+  const groups=prefs.groups;
+  const general=document.createElement("p");general.textContent="General (default group)";groupList.append(general);
+  groups.forEach((g,i)=>{
+    const row=document.createElement("div");row.className="group-setting-row";
+    const name=document.createElement("input");name.value=g.name;name.maxLength=30;name.setAttribute("aria-label","Name of "+g.name);
+    name.onchange=()=>{const next=readPreferences().groups;const item=next.find(x=>x.id===g.id);if(item&&name.value.trim()){item.name=name.value.trim();savePreference("groups",next);}syncGroups();};
+    row.append(name);
+    function button(label,aria,disabled,fn){const b=document.createElement("button");b.type="button";b.className="grid-choice-button";b.textContent=label;b.setAttribute("aria-label",aria);b.disabled=disabled;b.onclick=fn;row.append(b);}
+    function move(delta){const next=readPreferences().groups,k=next.findIndex(x=>x.id===g.id);if(k<0||!next[k+delta])return;[next[k],next[k+delta]]=[next[k+delta],next[k]];savePreference("groups",next);syncGroups();}
+    button("↑","Move "+g.name+" up",i===0,()=>move(-1));
+    button("↓","Move "+g.name+" down",i===groups.length-1,()=>move(1));
+    button("×","Remove group "+g.name,false,()=>{if(!confirm("Remove "+g.name+"? Its shortcuts will remain in General."))return;savePreference("groups",readPreferences().groups.filter(x=>x.id!==g.id));syncGroups();});
+    groupList.append(row);
+  });
+  addGroup.disabled=groups.length>=NTPureGroups.max-1;
+}
+layoutButtons.forEach(b=>b.onclick=()=>{savePreference("layoutStyle",b.dataset.layout);syncGroups();});
+addGroup.onclick=()=>{const name=newGroup.value.trim(),groups=readPreferences().groups;if(!name||groups.length>=NTPureGroups.max-1)return;groups.push({id:"g-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10),name});savePreference("groups",groups);newGroup.value="";syncGroups();};
+newGroup.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addGroup.click();}});
+syncGroups();
+window.addEventListener("storage",e=>{if(e.key===SETTINGS_KEY)syncGroups();});

@@ -1,4 +1,4 @@
-# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.2.2
+# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure 3.3
 
 **NTPure — Built around the P.A.L.M. philosophy.**
 
@@ -6,12 +6,7 @@
 
 *Designed to fit in the palm of your hand.*
 
-- **Practical:** Get straight to your favourite websites and pick up where you left off with optional Recall.
-- **Adaptable:** Make the layout, icons and appearance your own.
-- **Lightweight:** Efficient, event-driven processing with optional features.
-- **Minimalist:** A clean, uncluttered start page with no unnecessary distractions.
-
-A lightweight, mobile-first New Tab Page that makes everyday browsing simpler. Personalise your shortcuts, organise favourite websites and create a clean space that feels like your own.
+A lightweight, mobile-first New Tab Page that makes everyday browsing simpler. Designed primarily for phones, NTPure also adapts to conventional tablets and larger desktop displays in compatible browsers. Personalise your shortcuts, organise favourite websites and create a clean space that feels like your own.
 
 With the optional **NTPure-Recall**, returning to a page is just as easy as opening a favourite website. Pick up an unfinished article, revisit a product you were comparing or find a page you closed earlier — without searching through a long browser history.
 
@@ -19,13 +14,28 @@ No built-in search bar, unnecessary widgets or mandatory browsing tracking. Just
 
 **[Open NTPure](https://slim5hady68.github.io/NTPure/)**
 
+## What's new in 3.3
+
+- **Grouped shortcuts:** Organise websites into personalised, labelled sections. The standard grid remains the default.
+- **Responsive layouts:** Improved layouts and controls for conventional tablets and desktop displays.
+- **Enhanced Recall:** Pin important pages indefinitely, remove individual entries or save them directly as shortcuts.
+- **Menu appearance:** Optional light and dark menus, independent of the homepage background.
+- **Refined interface:** Improved controls, spacing and menu consistency.
+- **Under-the-hood optimisation:** More efficient image processing, cache management and Recall operations.
+
+Some screenshots show the earlier layout.
+
+## Optional grouped shortcuts
+
+Choose Shortcuts → Shortcut Grid Layout → Grouped shortcuts. Create, rename or reorder sections and assign your existing shortcuts using Edit shortcuts. All saved top-level shortcuts are visible, with the existing icon styles, labels and columns. Scroll vertically when needed. Removing a group returns its shortcuts to General; switching to Standard grid preserves the saved grid positions. Groups and assignments are included in backups. Older backups remain supported.
+
 ## <img src="images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
 **Pick up where you left off**
 
 Recall is an optional feature of the NTPure extension designed to make returning to recently visited pages quicker and more organised.
 
-- **Rediscover pages:** Automatically remember up to 200 recently visited non-home pages for 14 days, with the most recently visited sites shown first. There is no need to bookmark every page you may want to revisit.
+- **Rediscover pages:** Automatically remember up to 200 recently visited non-home pages for 14 days, plus pinned pages retained until unpinned, removed or Recall data is cleared, with the most recently visited sites shown first. There is no need to bookmark every page you may want to revisit.
 - **Keep related pages together:** Multiple pages from the same website are grouped into expandable cards. Ideal for comparing products, following discussions or researching a topic across several pages.
 - **Find the right page:** Compact page titles and available product colour or size labels help distinguish similar pages. Common tracking-only URL variations are consolidated while meaningful page variants are retained.
 - **Resume without unnecessary tabs:** Return to an existing matching tab when available, or reopen the saved page if it has been closed.
@@ -99,7 +109,7 @@ Save and open a new tab. A custom homepage setting alone does not replace the ne
 If your browser does not support a custom new tab URL, if NTPure does not work correctly using that setting, or if you want to use Recall, install the dedicated NTPure extension.
 
 
-1. [Download NTPure (CRX)](https://slim5hady68.github.io/NTPure/extension/NTPure-3.2.2.crx).
+1. [Download NTPure 3.3 (CRX)](extension/NTPure-3.3.crx).
 2. Install it using your browser's extension installation feature (direct CRX installation must be supported).
 3. Open a new tab. NTPure loads automatically, with no URL or additional configuration required.
 
@@ -107,7 +117,7 @@ The extension is distributed through GitHub and is designed for compatible brows
 
 **Updating:** Install the new version over your existing NTPure extension without uninstalling. Downgrading may require uninstalling, which can erase Recall data.
 
-[Extension source ZIP](https://slim5hady68.github.io/NTPure/extension/NTPure-3.2.2-source.zip).
+[Extension source ZIP](extension/NTPure-3.3-source.zip).
 
 ## Shortcuts and folders
 

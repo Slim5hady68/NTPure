@@ -578,3 +578,42 @@ main{touch-action:pan-y}
 
 /* Wallpaper adjustment: labelled sliders share the live preview. */
 .wall-adjust-hint{margin:0 0 10px;text-align:center;color:#e9f3f8;font-size:13px;line-height:1.3}.wall-adjust-label{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:13px;color:#e9f3f8}.wall-adjust-label output{font-variant-numeric:tabular-nums;color:#b7d9e6}#wall-zoom,#wall-dim{display:block;width:100%;accent-color:#64dfff;touch-action:pan-x;margin:6px 0 10px}.wall-adjust-tools div{margin-top:4px}#wall-adjust-error:empty{display:none}
+
+/* Optional grouped layout: a single scroll area, no folder-opening step. */
+.grouped-layout main{display:flex;flex-direction:column;min-height:100dvh;padding:16px 12px calc(54px + env(safe-area-inset-bottom,0px));gap:12px;}
+.grouped-layout .clock-panel{position:static;flex:none;margin:8px auto 0;}
+.grouped-layout .shortcuts{position:relative;inset:auto;display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:900px;max-height:none;overflow:visible;margin:auto auto 0;padding:0;gap:16px;}
+.grouped-layout .shortcut-group{min-width:0;border-top:1px solid #ffffff24;padding-top:10px;}
+.grouped-layout .shortcut-group:first-child{border-top:0;}
+.grouped-layout .shortcut-group h2{font-size:14px;line-height:1.35;font-weight:600;color:#e5e5e5;margin:0 0 12px;overflow-wrap:anywhere;text-shadow:0 1px 3px #000;}
+.group-grid{display:grid;grid-template-columns:repeat(var(--grid-columns,4),minmax(0,1fr));gap:var(--gap-y,18px) var(--gap-x,4px);align-items:start;}
+.grouped-layout .slot{font-family:inherit;border:0;background:transparent;padding:0;touch-action:pan-y!important;}
+.grouped-layout .slot:disabled{opacity:.35;cursor:default;}
+.grouped-layout .slot:focus-visible{outline:2px solid #729aff;outline-offset:2px;border-radius:8px;}
+.grouped-layout .edit-mode-bar{position:sticky;top:0;z-index:3;background:#101827;border-radius:12px;margin:0 auto;max-width:900px;width:100%;}
+.grouped-layout .edit-mode-bar[hidden]{display:none;}
+.grouped-layout .label{color:#ddd;text-shadow:0 1px 3px #000;}
+/* Short landscape/split-screen: keep editor controls accessible. */
+.modal-overlay .modal{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;}
+body.grouped-layout.shortcut-edit-mode #edit-mode-bar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important;white-space:normal;}
+html:has(body.grouped-layout){overscroll-behavior-y:contain;}
+
+/* 3.3 responsive layout: retain mobile portrait, constrain wide screens. */
+.shortcuts:not(.grouped-layout .shortcuts) .slot:focus-visible{outline:2px solid #729aff;outline-offset:-2px;border-radius:10px;}
+.settings-handle-trigger{width:44px!important;height:44px!important}
+.sheet-close{width:44px;height:44px;top:0!important;right:7px}
+@media (min-width:650px){
+  body:not(.grouped-layout) .shortcuts{left:0;right:0;margin-inline:auto;max-width:var(--wide-grid-width,480px);}
+  .grouped-layout .shortcuts{max-width:var(--wide-group-width,650px);}
+  .settings-sheet{max-width:640px;margin-inline:auto;}
+}
+@media (min-width:900px) and (min-height:500px){
+  .grouped-layout .shortcuts{margin:auto;}
+}
+@media (orientation:landscape) and (max-height:480px){
+  body:not(.grouped-layout) main{display:flex;flex-direction:column;min-height:100dvh;padding:8px 12px 54px;gap:10px;}
+  body:not(.grouped-layout) .clock-panel{position:static;flex:none;margin:0 auto;}
+  body:not(.grouped-layout) .clock-time{font-size:min(var(--landscape-clock-size,38px),38px)!important}
+  body:not(.grouped-layout) .shortcuts{position:relative;inset:auto;max-height:none;overflow:visible;margin:auto auto 0;padding:0;gap:min(var(--gap-y,18px),12px) var(--gap-x,4px);}
+  body:not(.grouped-layout) .shortcuts .slot{min-height:0;touch-action:pan-y!important;}
+}
