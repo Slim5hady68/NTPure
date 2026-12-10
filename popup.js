@@ -3,7 +3,6 @@ const STORAGE_KEY = "amoled-ntp-shortcuts-v2";
 const SETTINGS_KEY = "ntp-am-settings-v1";
 const WALLPAPER_KEY = "ntp-am-wallpaper-v1";
 const TOTAL_SLOTS = 90;
-const DEFAULT_PREFS = {showClock:true, gridColumns:4, gridRows:2, gridBottomPosition:80, iconSize:"medium", showLabels:true, iconStyle:"floating"};
 const showClock = document.getElementById("show-clock");
 const backupInput = document.getElementById("backup-file");
 const status = document.getElementById("status");
@@ -11,30 +10,7 @@ const status = document.getElementById("status");
 function readPreferences() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch {}
-  return {
-    layoutStyle:saved.layoutStyle==="grouped"?"grouped":"standard",
-    groups:NTPureGroups.clean(saved.groups),
-    showClock: typeof saved.showClock === "boolean" ? saved.showClock : true,
-    gridColumns: [4,5,6].includes(Number(saved.gridColumns)) ? Number(saved.gridColumns) : 4,
-    gridRows: [1,2,3].includes(Number(saved.gridRows)) ? Number(saved.gridRows) : 2,
-    gridBottomPosition: Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition)>=25 && Number(saved.gridBottomPosition)<=80 ? Number(saved.gridBottomPosition) : 80,
-    iconSize: ({small:38,medium:46,large:56}[saved.iconSize] || (Number(saved.iconSize)>=30 && Number(saved.iconSize)<=90 ? Number(saved.iconSize) : 46)),
-    showLabels: typeof saved.showLabels === "boolean" ? saved.showLabels : true,
-    glassSmoke: Math.max(0,Math.min(70,Number(saved.glassSmoke??25)||0)),
-    glassShine: /^#[0-9a-f]{6}$/i.test(saved.glassShine||"") ? saved.glassShine : "#dce3eb",
-    iconStyle: saved.iconStyle === "tiles" ? "adaptive" : ["floating","glass","adaptive"].includes(saved.iconStyle) ? saved.iconStyle : "floating",
-pageCount: Number.isFinite(Number(saved.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(saved.pageCount)))) : 1,
-gapX: Number.isFinite(Number(saved.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(saved.gapX)))) : 4,
-gapY: Number.isFinite(Number(saved.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(saved.gapY)))) : 18,
-clockSize: Number.isFinite(Number(saved.clockSize)) ? Math.max(24,Math.min(80,Math.round(Number(saved.clockSize)))) : 48,
-wallZoom: Number.isFinite(Number(saved.wallZoom)) ? Math.max(0.000001,Math.min(300,Number(saved.wallZoom))) : 100,
-wallX: Number.isFinite(Number(saved.wallX)) ? Math.max(0,Math.min(100,Number(saved.wallX))) : 50,
-wallY: Number.isFinite(Number(saved.wallY)) ? Math.max(0,Math.min(100,Number(saved.wallY))) : 50,
-backgroundColor: /^#[0-9a-f]{6}$/i.test(saved.backgroundColor || "") ? saved.backgroundColor : "#000000",
-clockColor: /^#[0-9a-f]{6}$/i.test(saved.clockColor || "") ? saved.clockColor : "#ffffff",
-cogSize: Number.isFinite(Number(saved.cogSize)) ? Math.max(12,Math.min(32,Math.round(Number(saved.cogSize)))) : 12,
-cogColor: /^#[0-9a-f]{6}$/i.test(saved.cogColor || "") ? saved.cogColor : "#a0a0a0"
-  };
+  return normalizeNtpPreferences(saved);
 }
 function savePreference(key, value) {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify({...readPreferences(), [key]:value}));
@@ -88,7 +64,7 @@ function readSites() {
   return Array(TOTAL_SLOTS).fill(null);
 }
 function exportBackup() {
-  const backup = { app: "NTPure", backupVersion: 2, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
+  const backup = { app: "NTPure", backupVersion: 2, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", reduceVisualEffects: localStorage.getItem("ntpure-reduce-effects")==="true", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -122,31 +98,7 @@ function validateBackup(data) {
   };
   const shortcuts=data.shortcuts.map(x=>validateSite(x));
   while (shortcuts.length < TOTAL_SLOTS) shortcuts.push(null);
-  const raw = data.preferences || {};
-  const preferences = {
-    layoutStyle:raw.layoutStyle==="grouped"?"grouped":"standard",
-    groups:NTPureGroups.clean(raw.groups),
-    showClock: typeof raw.showClock === "boolean" ? raw.showClock : true,
-    gridColumns: [4,5,6].includes(Number(raw.gridColumns)) ? Number(raw.gridColumns) : 4,
-    gridRows: [1,2,3].includes(Number(raw.gridRows)) ? Number(raw.gridRows) : 2,
-    gridBottomPosition: Number.isFinite(Number(raw.gridBottomPosition)) && Number(raw.gridBottomPosition)>=25 && Number(raw.gridBottomPosition)<=80 ? Number(raw.gridBottomPosition) : 80,
-    iconSize: ({small:38,medium:46,large:56}[raw.iconSize] || (Number(raw.iconSize)>=30 && Number(raw.iconSize)<=90 ? Number(raw.iconSize) : 46)),
-    showLabels: typeof raw.showLabels === "boolean" ? raw.showLabels : true,
-    glassSmoke: Math.max(0,Math.min(70,Number(raw.glassSmoke??25)||0)),
-    glassShine: /^#[0-9a-f]{6}$/i.test(raw.glassShine||"") ? raw.glassShine : "#dce3eb",
-    iconStyle: raw.iconStyle === "tiles" ? "adaptive" : ["floating","glass","adaptive"].includes(raw.iconStyle) ? raw.iconStyle : "floating",
-pageCount: Number.isFinite(Number(raw.pageCount)) ? Math.max(1,Math.min(5,Math.round(Number(raw.pageCount)))) : 1,
-gapX: Number.isFinite(Number(raw.gapX)) ? Math.max(0,Math.min(20,Math.round(Number(raw.gapX)))) : 4,
-gapY: Number.isFinite(Number(raw.gapY)) ? Math.max(0,Math.min(40,Math.round(Number(raw.gapY)))) : 18,
-clockSize: Number.isFinite(Number(raw.clockSize)) ? Math.max(24,Math.min(80,Math.round(Number(raw.clockSize)))) : 48,
-wallZoom: Number.isFinite(Number(raw.wallZoom)) ? Math.max(0.000001,Math.min(300,Number(raw.wallZoom))) : 100,
-wallX: Number.isFinite(Number(raw.wallX)) ? Math.max(0,Math.min(100,Number(raw.wallX))) : 50,
-wallY: Number.isFinite(Number(raw.wallY)) ? Math.max(0,Math.min(100,Number(raw.wallY))) : 50,
-backgroundColor: /^#[0-9a-f]{6}$/i.test(raw.backgroundColor || "") ? raw.backgroundColor : "#000000",
-clockColor: /^#[0-9a-f]{6}$/i.test(raw.clockColor || "") ? raw.clockColor : "#ffffff",
-cogSize: Number.isFinite(Number(raw.cogSize)) ? Math.max(12,Math.min(32,Math.round(Number(raw.cogSize)))) : 12,
-cogColor: /^#[0-9a-f]{6}$/i.test(raw.cogColor || "") ? raw.cogColor : "#a0a0a0"
-  };
+  const preferences = normalizeNtpPreferences(data.preferences);
   let wallpaper=null;
   if (data.wallpaper != null) {
     const w=data.wallpaper;
@@ -162,10 +114,13 @@ backupInput.addEventListener("change", async () => {
     const data = JSON.parse(await file.text());
     const restored = validateBackup(data);
     if (!window.confirm("Restore this NTPure backup? Your current shortcuts, preferences and wallpaper will be replaced.")) { setStatus("Restore cancelled."); return; }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(restored.shortcuts));
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(restored.preferences));
-    if(["light","dark"].includes(data.menuTheme)){localStorage.setItem("ntpure-menu-theme",data.menuTheme);window.dispatchEvent(new Event("ntpure-menu-theme-restored"));}
-    if(restored.wallpaper)localStorage.setItem(WALLPAPER_KEY,JSON.stringify(restored.wallpaper));else localStorage.removeItem(WALLPAPER_KEY);
+    const changes = [[STORAGE_KEY, JSON.stringify(restored.shortcuts)],
+      [SETTINGS_KEY, JSON.stringify(restored.preferences)],
+      [WALLPAPER_KEY, restored.wallpaper ? JSON.stringify(restored.wallpaper) : null]];
+    if (["light","dark"].includes(data.menuTheme)) changes.push(["ntpure-menu-theme", data.menuTheme]);
+    if (typeof data.reduceVisualEffects === "boolean") changes.push(["ntpure-reduce-effects", String(data.reduceVisualEffects)]);
+    commitNtpStorage(localStorage, changes);
+    window.dispatchEvent(new Event("ntpure-menu-theme-restored"));
     showClock.checked = restored.preferences.showClock;
     updateColumnButtons(restored.preferences.gridColumns);
     updateRowButtons(restored.preferences.gridRows);

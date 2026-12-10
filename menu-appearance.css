@@ -80,3 +80,10 @@ html[data-ntpure-menu-theme=light][data-ntpure-settings] #adjust-wallpaper:disab
 html[data-ntpure-menu-theme=light][data-ntpure-settings] #status{color:#14683c}
 html[data-ntpure-menu-theme=light][data-ntpure-settings] #status.error{color:#a00019}
 html[data-ntpure-menu-theme=light][data-ntpure-settings] #ntpure-optional-features iframe{background:var(--menu-bg)!important;color-scheme:light!important}
+
+/* Optional interface simplification; shortcut artwork and wallpaper are untouched. */
+.reduce-effects-row{margin-top:12px;gap:12px}
+html[data-ntpure-reduce-effects=true] .modal-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,#settings-sheet,.ntpure-quick-menu,.ntpure-recall-sheet,#icon-source-menu,.wall-adjust-tools){box-shadow:none!important}
+html[data-ntpure-reduce-effects=true] .wall-adjust-tools{background:#131c23}
+html[data-ntpure-reduce-effects=true] .edit-mode-bar{background:#0d1012}

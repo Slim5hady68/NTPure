@@ -1,12 +1,15 @@
 /* Local menu preference only — never changes the wallpaper or shortcut appearance. */
 (()=>{
  'use strict';
- const root=document.documentElement,key='ntpure-menu-theme';
+ const root=document.documentElement,key='ntpure-menu-theme',effectsKey='ntpure-reduce-effects';
  if(root.dataset.ntpureMenuReady)return;
  root.dataset.ntpureMenuReady='true';
  function read(){try{return localStorage.getItem(key)==='light'?'light':'dark';}catch{return 'dark';}}
  function apply(){
   const theme=read();root.dataset.ntpureMenuTheme=theme;
+  let reduced=false;try{reduced=localStorage.getItem(effectsKey)==='true';}catch{}
+  root.dataset.ntpureReduceEffects=String(reduced);
+  const toggle=document.getElementById('reduce-visual-effects');if(toggle)toggle.checked=reduced;
   for(const b of document.querySelectorAll('[data-menu-theme-choice]'))b.setAttribute('aria-pressed',String(b.dataset.menuThemeChoice===theme));
   // Only send the display preference to the known Recall settings frame.
   const frame=document.querySelector('#ntpure-optional-features iframe');
@@ -25,11 +28,17 @@
      try{localStorage.setItem(key,b.dataset.menuThemeChoice);apply();}catch{}
     });
    }
+   if(!document.getElementById('reduce-visual-effects')){
+    const row=document.createElement('div');row.className='setting-row reduce-effects-row';
+    row.innerHTML='<div><strong>Reduce visual effects</strong><small>Solid menus and simpler effects</small></div><label class="switch"><input id="reduce-visual-effects" type="checkbox" aria-label="Reduce visual effects"><span></span></label>';
+    controls.append(row);
+    row.querySelector('input').addEventListener('change',event=>{try{localStorage.setItem(effectsKey,String(event.target.checked));}catch{}apply();});
+   }
   }
   apply();
  }
  apply();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
- window.addEventListener('storage',e=>{if(e.key===key||e.key===null)apply();});
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===effectsKey||e.key===null)apply();});
  window.addEventListener('ntpure-menu-theme-restored',apply);
 })();
