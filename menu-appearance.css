@@ -87,3 +87,44 @@ html[data-ntpure-reduce-effects=true] .modal-overlay{backdrop-filter:none!import
 html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,#settings-sheet,.ntpure-quick-menu,.ntpure-recall-sheet,#icon-source-menu,.wall-adjust-tools){box-shadow:none!important}
 html[data-ntpure-reduce-effects=true] .wall-adjust-tools{background:#131c23}
 html[data-ntpure-reduce-effects=true] .edit-mode-bar{background:#0d1012}
+
+/* Reduced effects: opaque backdrops, flat controls and immediate CSS menu motion.
+   Keep shortcut artwork, drag feedback and wallpaper adjustment independent. */
+html[data-ntpure-reduce-effects=true]{--reduced-backdrop:#080808;--reduced-line:#777;--reduced-field:#171717;--reduced-selected:#303030}
+html[data-ntpure-reduce-effects=true][data-ntpure-menu-theme=light]{--reduced-backdrop:#e4e8ed;--reduced-line:#64748b;--reduced-field:#fff;--reduced-selected:#cedff8}
+html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.modal-overlay:not(.folder-drag-out),[data-ntpure-recall-open]){background:var(--reduced-backdrop)!important}
+html[data-ntpure-reduce-effects=true] :is(#settings-sheet,.ntpure-recall-sheet,.ntpure-quick-menu,.modal-overlay .modal,.wall-adjust-tools,#icon-source-menu){border-color:var(--reduced-line)!important;box-shadow:none!important}
+html[data-ntpure-reduce-effects=true] :is(#settings-sheet,.ntpure-recall-sheet,.ntpure-quick-menu,.modal-overlay,.modal-overlay .modal,.wall-adjust-tools){transition:none!important;animation:none!important}
+html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.settings-tabs,.settings-tabs button,.switch span,.grid-choice-button,.primary,.secondary,.dropdown-chevron){transition:none!important;animation:none!important}
+html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.primary,.secondary,.grid-choice-button,.wallpaper-upload-label,.dropdown-shell,.grid-layout-details summary){background:var(--reduced-field)!important;border-color:var(--reduced-line)!important;box-shadow:none!important}
+html[data-ntpure-reduce-effects=true][data-ntpure-settings] .grid-choice-button[aria-pressed=true]{background:var(--reduced-selected)!important;border-color:var(--reduced-line)!important}
+html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.primary,.secondary,.grid-choice-button):active:not(:disabled){background:var(--reduced-selected)!important}
+
+html[data-ntpure-reduce-effects=true][data-ntpure-settings] .settings-tabs:after,html[data-ntpure-reduce-effects=true][data-ntpure-settings] .switch span:before{transition:none!important;animation:none!important}
+
+/* Folder and wallpaper controls share the Settings palette, not the page theme. */
+html{--aux-panel:#0d0d0d;--aux-field:#101827;--aux-line:#34558c;--aux-ink:#f2f2f2;--aux-muted:#a0a0a0;--aux-accent:#729aff;--aux-selected:#1b2b49}
+html[data-ntpure-menu-theme=light]{--aux-panel:var(--menu-panel);--aux-field:var(--menu-field);--aux-line:var(--menu-line);--aux-ink:var(--menu-ink);--aux-muted:var(--menu-muted);--aux-accent:var(--menu-accent);--aux-selected:var(--menu-selected)}
+.modal-overlay .folder-panel,.wall-adjust-tools{background:var(--aux-panel);color:var(--aux-ink);border:1px solid var(--aux-line);border-radius:14px;padding:16px;box-sizing:border-box}
+.modal-overlay .folder-panel{width:100%;max-width:420px;max-height:85dvh;overscroll-behavior:contain}
+.folder-panel .modal-header{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--aux-line)}
+.folder-panel button:not(.close-button),.folder-panel input,.folder-panel select,.wall-adjust-tools button{background:var(--aux-field);color:var(--aux-ink);border:1px solid var(--aux-line);border-radius:10px;font-size:14px;min-height:42px;box-sizing:border-box}
+.folder-panel .close-button{background:var(--aux-field);color:var(--aux-ink);border:1px solid var(--aux-line)}
+.folder-panel #folder-edit,.folder-panel #folder-delete{width:100%;margin-top:8px}
+.folder-panel #folder-delete,.wall-adjust-tools #wall-save{background:var(--aux-selected);border-color:var(--aux-accent);color:var(--aux-ink)}
+.folder-panel #folder-tools label{color:var(--aux-muted);font-size:14px}
+.folder-panel #folder-tools>button:not(#folder-delete){width:100%}
+.folder-panel #folder-tools{border-top:1px solid var(--aux-line);margin-top:12px;padding-top:4px}
+.folder-panel .folder-item{gap:5px;flex-wrap:wrap}
+.folder-panel .folder-item button:first-child{flex:1 1 115px;overflow-wrap:anywhere;text-align:left}
+.folder-panel .folder-item button:first-child .icon{flex-shrink:0}
+.folder-panel #folder-status:empty{display:none}
+.folder-panel #folder-status{font-size:13px;color:var(--aux-ink)}
+.wall-adjust-tools{max-width:760px;margin-inline:auto;top:max(12px,env(safe-area-inset-top));font-family:inherit}
+.wall-adjust-tools .wall-adjust-hint,.wall-adjust-tools .wall-adjust-label,.wall-adjust-tools output{color:var(--aux-ink);font-size:14px}
+.wall-adjust-tools .wall-adjust-hint{color:var(--aux-muted);padding-bottom:10px;border-bottom:1px solid var(--aux-line)}
+.wall-adjust-tools #wall-zoom,.wall-adjust-tools #wall-dim{accent-color:var(--aux-accent);margin:8px 0 12px}
+.wall-adjust-tools button{font:inherit;min-height:44px}
+html[data-ntpure-reduce-effects=true] .folder-panel button,html[data-ntpure-reduce-effects=true] .wall-adjust-tools button{box-shadow:none;transition:none;animation:none}
+html[data-ntpure-reduce-effects=true] .wall-adjust-tools{background:var(--aux-panel)}
+@media(min-width:700px) and (min-height:500px){.modal-overlay .folder-panel{max-width:520px;padding:24px}.wall-adjust-tools{padding:20px}.wall-adjust-tools .wall-adjust-label,.wall-adjust-tools .wall-adjust-hint,.wall-adjust-tools output,.folder-panel button:not(.close-button){font-size:16px}}

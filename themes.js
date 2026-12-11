@@ -5,6 +5,7 @@
  // Store large wallpaper snapshots outside the localStorage quota.
  let db, busy=false;
  const open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ntpure-themes',1);r.onupgradeneeded=()=>r.result.createObjectStore('themes',{keyPath:'name'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+ const ready=open().then(connection=>{db=connection;});
  const run=(mode,fn)=>new Promise((resolve,reject)=>{const tx=db.transaction('themes',mode),r=fn(tx.objectStore('themes'));tx.oncomplete=()=>resolve(r?.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Theme operation cancelled.'));});
  async function list(chosen=''){const items=await run('readonly',s=>s.getAllKeys());select.replaceChildren(new Option('Choose a saved theme',''));for(const key of items)select.add(new Option(key,key));select.value=chosen;renderChoices();}
  function renderChoices(){const box=$('theme-choices');box.replaceChildren();$('theme-selected-label').textContent=select.selectedOptions[0]?.textContent||'Choose a saved theme';for(const option of select.options){const button=document.createElement('button');button.type='button';button.className='grid-choice-button';button.textContent=option.textContent;button.setAttribute('aria-pressed',String(option.value===select.value));button.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));box.closest('details').open=false;};box.append(button);}}
@@ -16,5 +17,6 @@
  action('theme-rename',async()=>{const t=await get(),n=name.value.trim();if(!t||!n)throw Error('Choose a theme and enter a new name.');if(n===t.name)return;if(await run('readonly',s=>s.get(n)))throw Error('That name is already in use.');await run('readwrite',s=>{s.delete(t.name);return s.put({...t,name:n});});await list(n);message('Theme renamed.');});
  action('theme-delete',async()=>{const t=await get();if(!t)throw Error('Choose a theme first.');if(!confirm('Delete this saved theme?'))return;await run('readwrite',s=>s.delete(t.name));await list();name.value='';message('Theme deleted.');});
  select.onchange=()=>{name.value=select.value;renderChoices();};
- (async()=>{try{db=await open();await list();}catch{message('Theme storage is unavailable in this browser.');}})();
+ window.NTPureThemes={keys, async all(){await ready;return run('readonly',s=>s.getAll());}, async replace(items){await ready;return run('readwrite',s=>{s.clear();for(const item of items)s.put(item);});}, refresh:()=>list()};
+ (async()=>{try{await ready;await list();}catch{message('Theme storage is unavailable in this browser.');}})();
 })();

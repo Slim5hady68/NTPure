@@ -76,16 +76,17 @@ urlInput.addEventListener("input", () => { if(iconSource.value !== "upload") upd
 iconUpload.addEventListener("change", async () => {
   const file = iconUpload.files?.[0]; if (!file) return;
   if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5*1024*1024) { error.textContent = "Choose a PNG, JPG or WebP smaller than 5 MB."; return; }
+  let bitmap, canvas;
   try {
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement('canvas'); canvas.width=96; canvas.height=96;
+    bitmap = await createImageBitmap(file);
+    canvas = document.createElement('canvas'); canvas.width=96; canvas.height=96;
     const ctx = canvas.getContext('2d');
     const ratio = Math.min(96/bitmap.width,96/bitmap.height);
     ctx.drawImage(bitmap,(96-bitmap.width*ratio)/2,(96-bitmap.height*ratio)/2,bitmap.width*ratio,bitmap.height*ratio);
-    bitmap.close?.();
     uploadedIcon = canvas.toDataURL('image/png');
     error.textContent = ""; updateIconEditor();
   } catch { error.textContent = "This image could not be processed."; }
+  finally { bitmap?.close?.(); if(canvas)canvas.width=canvas.height=0; }
 });
 
 let sites = Array(TOTAL_SLOTS).fill(null);
@@ -149,7 +150,8 @@ function loadSites() {
 
 function saveSites() {
   allSites.splice(activePage*18,18,...sites);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(allSites));
+  const serialized = JSON.stringify(allSites);
+  if (localStorage.getItem(STORAGE_KEY) !== serialized) localStorage.setItem(STORAGE_KEY, serialized);
 }
 
 function normaliseUrl(value) {
@@ -309,16 +311,24 @@ const slotIconKeys=new WeakMap();
 function remoteFavicon(host) { return 'https://logos.kiwibrowser.com/' + encodeURIComponent(host.replace(/^www\./i,'')); }
 // Persistent, bounded icon cache, independent of application updates.
 const ICON_CACHE_KEY='ntpure-icon-cache-v2';
-let iconCache={}; try {iconCache=JSON.parse(localStorage.getItem(ICON_CACHE_KEY)||'{}')||{};}catch{}
+const ICON_CACHE_LIMIT=750000;
+let iconCache=Object.create(null);
+try {const saved=JSON.parse(localStorage.getItem(ICON_CACHE_KEY)||'{}');for(const [key,value] of Object.entries(saved||{}))if(typeof value?.src==='string'&&value.src.length<=45000&&Number.isFinite(value.score))iconCache[key]=value;}catch{}
+function trimIconCache(){let keys=Object.keys(iconCache),size=JSON.stringify(iconCache).length;while(keys.length&&(keys.length>100||size>ICON_CACHE_LIMIT)){delete iconCache[keys.shift()];size=JSON.stringify(iconCache).length;}}
+trimIconCache();
 const iconJobs=new Map(), iconTokens=new WeakMap();
-let iconCacheTimer;
-function flushIconCache(){clearTimeout(iconCacheTimer);iconCacheTimer=null;try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));}catch{}}
-window.addEventListener("pagehide",()=>{if(iconCacheTimer)flushIconCache();});
-function saveIcon(key,value){
-  iconCache[key]=value;
-  const keys=Object.keys(iconCache); while(keys.length>100)delete iconCache[keys.shift()];
-  clearTimeout(iconCacheTimer);iconCacheTimer=setTimeout(flushIconCache,180);
+const iconRetryAfter=new Map();
+function deferIconProbe(key){
+  iconRetryAfter.delete(key);
+  iconRetryAfter.set(key,Date.now()+60000);
+  while(iconRetryAfter.size>100)iconRetryAfter.delete(iconRetryAfter.keys().next().value);
 }
+let iconCacheTimer;
+function flushIconCache(){clearTimeout(iconCacheTimer);iconCacheTimer=null;trimIconCache();while(true){try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));return;}catch{const oldest=Object.keys(iconCache)[0];if(!oldest)return;delete iconCache[oldest];}}}
+function scheduleIconFlush(){if(!iconCacheTimer)iconCacheTimer=setTimeout(flushIconCache,1200);}
+window.addEventListener("pagehide",()=>{if(iconCacheTimer)flushIconCache();});
+function touchIcon(key){const value=iconCache[key];if(value){delete iconCache[key];iconCache[key]=value;}return value;}
+function saveIcon(key,value){delete iconCache[key];iconCache[key]=value;trimIconCache();scheduleIconFlush();}
 function probeIcon(src){return new Promise(resolve=>{
   const im=new Image(); im.crossOrigin='anonymous';
   let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);im.onload=im.onerror=null;im.removeAttribute('src');resolve(value);};
@@ -332,28 +342,57 @@ function probeIcon(src){return new Promise(resolve=>{
     const data=c.toDataURL('image/png');finish(data.length>45000?null:{src:data,score:Math.min(im.naturalWidth,im.naturalHeight)});
   }catch{finish(null);}finally{if(c)c.width=c.height=0;}};im.src=src;
 });}
+async function findBestIcon(urls){
+  let best=null;
+  for(const src of urls){
+    const candidate=await probeIcon(src);
+    if(candidate&&(!best||candidate.score>best.score))best=candidate;
+    if(best&&best.score>=128)break;
+  }
+  return best;
+}
+// Defer startup-only quality work until the initial rendering has had a chance to paint.
+let startupIconQueue = [];
+function afterInitialRender(task) {
+  if (startupIconQueue) startupIconQueue.push(task); else task();
+}
+function releaseStartupIcons() {
+  const tasks = startupIconQueue;
+  startupIconQueue = null;
+  for (const task of tasks || []) task();
+}
 function loadWebsiteIcon(img,url,failed,refresh=false,source='favicon'){
   const host=url.hostname,key=host+'|'+source,token={};iconTokens.set(img,token);
   const kiwi=remoteFavicon(host),google='https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128',website=url.origin+'/favicon.ico';
   const bbc=/(^|\.)bbc\.(co\.uk|com)$/.test(host),ns=/(^|\.)nsandi\.com$/.test(host);
   let urls=source==='kiwi'?[kiwi]:source==='google'?[google]:source==='website'?[website]:bbc?['./images/bbc-icon.svg',google,kiwi,website]:ns?[google,kiwi,website]:[kiwi,google,website];
   if(/(^|\.)greasyfork\.org$/.test(host)&&source==='favicon')urls.unshift('./images/greasyfork.svg');
-  const cached=ns&&source==='favicon'?null:iconCache[key];
+  const cached=ns&&source==='favicon'?null:touchIcon(key);
   if(!refresh&&cached?.src){img.onerror=failed||null;img.src=cached.src;return;}
-  if(refresh){delete iconCache[key];try{localStorage.setItem(ICON_CACHE_KEY,JSON.stringify(iconCache));}catch{}}
+  if(refresh){iconRetryAfter.delete(key);delete iconCache[key];scheduleIconFlush();}
   if(refresh)urls=urls.map(u=>u+(u.includes('?')?'&':'?')+'ntpure_refresh='+Date.now());
   let i=0;img.onerror=()=>{if(iconTokens.get(img)!==token)return;if(++i<urls.length)img.src=urls[i];else failed?.();};img.src=urls[0];
   // Local overrides are already fast and do not need remote probing.
   if(urls[0].startsWith('./'))return;
   if(ns&&source==='favicon')return; // Preserve v2.4 Google-first identity; do not rank unrelated artwork.
+  const improve = () => {
+  if(iconTokens.get(img)!==token)return;
+  if(!refresh&&!iconJobs.has(key)&&(iconRetryAfter.get(key)||0)>Date.now())return;
   if(!iconJobs.has(key)||refresh){
-    const job=Promise.all(urls.map(probeIcon)).then(results=>{const best=ns&&source==='favicon'?results[0]:results.filter(Boolean).sort((a,b)=>b.score-a.score)[0];if(best&&iconJobs.get(key)===job)saveIcon(key,best);return best;});iconJobs.set(key,job);
+    const job=findBestIcon(urls).then(best=>{if(iconJobs.get(key)!==job)return null;if(best){iconRetryAfter.delete(key);saveIcon(key,best);}else deferIconProbe(key);return best;});iconJobs.set(key,job);
     job.finally(()=>{if(iconJobs.get(key)===job)iconJobs.delete(key);});
   }
   iconJobs.get(key).then(best=>{if(best&&iconTokens.get(img)===token){img.onerror=failed||null;img.hidden=false;delete img.parentElement?.dataset.fallback;img.src=best.src;}});
+  };
+  if(refresh || !startupIconQueue)improve();else afterInitialRender(()=>{if(img.isConnected)improve();});
 }
 // Full Tiles: brand defaults work even when remote pixel access is blocked.
 const tileAnalysisCache = new Map();
+function rememberTileAnalysis(key,job){
+  tileAnalysisCache.delete(key);tileAnalysisCache.set(key,job);
+  let size=0;for(const k of tileAnalysisCache.keys())size+=k.length;
+  while(tileAnalysisCache.size>80||size>200000){const oldest=tileAnalysisCache.keys().next().value;size-=oldest.length;tileAnalysisCache.delete(oldest);}
+}
 function tileBrand(host) {
   const matches = domain => host === domain || host.endsWith('.' + domain);
   if (matches('reddit.com')) return {bg:'#ff4500', full:true};
@@ -407,8 +446,7 @@ function adaptTile(tile,img,site){
         probe.onload=()=>{try{finish(analyseTileImage(probe));}catch{finish(fallback);}};
         probe.onerror=()=>finish(fallback);probe.src=key;
       });
-      if(tileAnalysisCache.size>=80)tileAnalysisCache.delete(tileAnalysisCache.keys().next().value);
-      tileAnalysisCache.set(key,job);
+      rememberTileAnalysis(key,job);
     }
     tileAnalysisCache.get(key).then(result=>{if((img.currentSrc||img.src)===key)apply(result);});
   }
@@ -437,7 +475,10 @@ function makeIcon(site) {
   if(preferences.iconStyle==="adaptive") adaptTile(icon,img,site);
   if(preferences.iconStyle==='glass'){
     const brand=tileBrand(host);if(brand)icon.style.setProperty('--glass-bg',brand.bg);
-    img.addEventListener('load',()=>{if(brand)return;try{const result=analyseTileImage(img);icon.style.setProperty('--glass-bg',result.bg);}catch{}});
+    const loaded=()=>{if(brand)return;const key=img.currentSrc||img.src;if(!key)return;
+      let job=tileAnalysisCache.get(key);if(!job){try{job=Promise.resolve(analyseTileImage(img));rememberTileAnalysis(key,job);}catch{return;}}
+      job.then(result=>{if((img.currentSrc||img.src)===key)icon.style.setProperty('--glass-bg',result.bg);});};
+    img.addEventListener('load',loaded);if(img.complete&&img.naturalWidth)loaded();
   }
   return icon;
 }
@@ -802,11 +843,13 @@ document.addEventListener("visibilitychange", scheduleClock);
 
 // Render the wallpaper as a genuine image, independently of CSS background painting.
 const WALLPAPER_KEY = "ntp-am-wallpaper-v1";
+let lastWallpaperRaw, lastWallpaperValue={};
+function readWallpaper(){try{const raw=localStorage.getItem(WALLPAPER_KEY);if(raw!==lastWallpaperRaw){lastWallpaperValue=JSON.parse(raw)||{};lastWallpaperRaw=raw;}return lastWallpaperValue;}catch{return {};}}
 function applyWallpaper(preview = null) {
   const layer = document.getElementById("wallpaper-layer");
   if (!layer) return;
   let wallpaper = {};
-  try { wallpaper = preview || JSON.parse(localStorage.getItem(WALLPAPER_KEY)) || {}; } catch {}
+  wallpaper = preview || readWallpaper();
   const source = typeof wallpaper.image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(wallpaper.image) ? wallpaper.image : "";
   let photo = document.getElementById("ntpure-wallpaper-photo");
   if (!photo) {
@@ -867,6 +910,9 @@ document.querySelector('main').addEventListener('click',e=>{if(performance.now()
 loadSites();
 loadPreferences();
 initFolders();
+// Two animation frames allow an initial paint; timer also covers hidden tabs.
+const startupIconTimer = setTimeout(releaseStartupIcons, 250);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(startupIconTimer);releaseStartupIcons();}));
 
 window.addEventListener('resize',()=>{if(editMode)positionEditModeBar();});
 if('ResizeObserver' in window) new ResizeObserver(()=>{if(editMode)positionEditModeBar();}).observe(document.getElementById('shortcuts'));
@@ -906,7 +952,6 @@ function paintWallpaperCrop(photo,p){
  const photo=()=>document.getElementById('ntpure-wallpaper-photo');
  const range=document.getElementById('wall-zoom'),dim=document.getElementById('wall-dim'),dimOut=document.getElementById('wall-dim-out');
  let draftDarkness=35, pendingImage=null, starting=false;
- function readWallpaper(){try{return JSON.parse(localStorage.getItem(WALLPAPER_KEY))||{};}catch{return {};}}
  const paint=()=>{paintWallpaperCrop(photo(),draft);range.value=draft.wallZoom;dim.value=draftDarkness;dimOut.textContent=draftDarkness+'%';window.applyNtpWallpaperDarkness(draftDarkness);};
  function snapshot(){const a=[...points.values()];if(!a.length)return;const g=wallpaperGeometry(photo(),draft);if(!g)return;const x=a.length===2?(a[0].x+a[1].x)/2:a[0].x,y=a.length===2?(a[0].y+a[1].y)/2:a[0].y;base={...draft,g,x,y,dist:a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};}
  function move(){if(!base)return;const a=[...points.values()];if(!a.length)return;const x=a.length===2?(a[0].x+a[1].x)/2:a[0].x,y=a.length===2?(a[0].y+a[1].y)/2:a[0].y,dist=a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0;
@@ -951,9 +996,9 @@ function paintWallpaperCrop(photo,p){
    const ratio=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
    const canvas=document.createElement('canvas');
    canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
-   const ctx=canvas.getContext('2d');if(!ctx)break;
+   let resized;try{const ctx=canvas.getContext('2d');if(!ctx)break;
    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   const resized=canvas.toDataURL('image/jpeg',0.85);
+   resized=canvas.toDataURL('image/jpeg',0.85);}finally{canvas.width=canvas.height=0;}
    if(!resized.startsWith('data:image/jpeg;base64,'))break;
    try{localStorage.setItem(WALLPAPER_KEY,JSON.stringify({...wallpaper,image:resized}));return;}catch{}
   }
@@ -967,9 +1012,11 @@ function paintWallpaperCrop(photo,p){
   try{
    const raw=localStorage.getItem(SETTINGS_KEY),saved=JSON.parse(raw||'{}'),wallpaper=readWallpaper();
    if(pendingImage===null&&!wallpaper.image)throw Error('Wallpaper unavailable');
-   localStorage.setItem(SETTINGS_KEY,JSON.stringify({...saved,...draft}));
+   const current = normalizeNtpPreferences(saved);
+   const cropChanged = Object.keys(draft).some(key => current[key] !== draft[key]);
+   if(cropChanged)localStorage.setItem(SETTINGS_KEY,JSON.stringify({...saved,...draft}));
    try{if(pendingImage!==null)persistNewWallpaper({image:pendingImage,darkness:draftDarkness});else if(Number(wallpaper.darkness??35)!==draftDarkness)localStorage.setItem(WALLPAPER_KEY,JSON.stringify({...wallpaper,darkness:draftDarkness}));}
-   catch(e){if(raw===null)localStorage.removeItem(SETTINGS_KEY);else localStorage.setItem(SETTINGS_KEY,raw);throw e;}
+   catch(e){if(cropChanged){if(raw===null)localStorage.removeItem(SETTINGS_KEY);else localStorage.setItem(SETTINGS_KEY,raw);}throw e;}
    Object.assign(preferences,draft);close(true);
   }catch{document.getElementById('wall-adjust-error').textContent='Unable to save wallpaper adjustment.';}
  };
@@ -981,6 +1028,20 @@ function initFolders(){
  const $=id=>document.getElementById(id), overlay=$('folder-overlay');let index=-1, managing=false;
  const current=()=>sites[index];
  function commit(){try{saveSites();render();return true;}catch(e){$('folder-status').textContent='Storage is full. Changes could not be saved.';loadSites();render();return false;}}
+ function inFolderGroup(item,f){
+   if(preferences.layoutStyle!=='grouped')return item;
+   const next={...item};delete next.groupId;return Object.assign(next,NTPureGroups.id(f));
+ }
+ function collapseFolder(f){if(f.items.length<=1)sites[index]=f.items.length?inFolderGroup(f.items[0],f):null;}
+ function freeSlots(){return sites.map((x,k)=>!x&&(preferences.layoutStyle==='grouped'||k<preferences.gridColumns*preferences.gridRows)?k:-1).filter(k=>k>=0);}
+ function dissolveFolder(){
+   const f=current();if(f?.type!=='folder')return;
+   const free=freeSlots(),needed=Math.max(0,f.items.length-1);
+   if(free.length<needed){$('folder-status').textContent=`Free ${needed-free.length} more grid slot(s) to dissolve this folder. No shortcuts have been changed.`;return;}
+   const items=f.items.map(item=>inFolderGroup(item,f));
+   sites[index]=items[0]||null;items.slice(1).forEach((item,j)=>{sites[free[j]]=item;});
+   if(commit())overlay.hidden=true;else refresh();
+ }
  function bindFolderDrag(b,row,j){
    let id=null,timer=null,armed=false,drag=false,ghost=null,x0=0,y0=0,marked=null;
    const panel=overlay.querySelector('.folder-panel');
@@ -995,12 +1056,12 @@ function initFolders(){
      overlay.classList.remove('folder-drag-out');
      return Array.from($('folder-items').children).find(el=>{const q=el.getBoundingClientRect();return x>=q.left&&x<=q.right&&y>=q.top&&y<=q.bottom;})||null;
    }
-   function finish(e,cancel){if(id!==e.pointerId)return;clearTimeout(timer);const was=armed;const dest=drag&&!cancel?target(e.clientX,e.clientY):null;id=null;armed=drag=false;clearMark();ghost?.remove();ghost=null;overlay.classList.remove('folder-drag-out');row.classList.remove('folder-drop-target');if(was){b.dataset.suppress='1';setTimeout(()=>delete b.dataset.suppress,700);}if(!dest)return;const f=current();if(!f?.items[j])return;const before=JSON.stringify(sites);if(dest.classList.contains('slot')){const k=Number(dest.dataset.index);if(sites[k])return;sites[k]=f.items.splice(j,1)[0];}else{const k=Array.from($('folder-items').children).indexOf(dest);if(k<0||k===j)return;f.items.splice(k,0,f.items.splice(j,1)[0]);}try{saveSites();render();refresh();if(dest.classList.contains('slot'))overlay.hidden=true;}catch{sites=JSON.parse(before);allSites.splice(activePage*18,18,...sites);render();refresh();$('folder-status').textContent='Unable to save changes.';}}
+   function finish(e,cancel){if(id!==e.pointerId)return;clearTimeout(timer);const was=armed;const dest=drag&&!cancel?target(e.clientX,e.clientY):null;id=null;armed=drag=false;clearMark();ghost?.remove();ghost=null;overlay.classList.remove('folder-drag-out');row.classList.remove('folder-drop-target');if(was){b.dataset.suppress='1';setTimeout(()=>delete b.dataset.suppress,700);}if(!dest)return;const f=current();if(!f?.items[j])return;const before=JSON.stringify(sites);if(dest.classList.contains('slot')){const k=Number(dest.dataset.index);if(sites[k])return;sites[k]=inFolderGroup(f.items.splice(j,1)[0],f);collapseFolder(f);}else{const k=Array.from($('folder-items').children).indexOf(dest);if(k<0||k===j)return;f.items.splice(k,0,f.items.splice(j,1)[0]);}try{saveSites();render();refresh();if(dest.classList.contains('slot'))overlay.hidden=true;}catch{sites=JSON.parse(before);allSites.splice(activePage*18,18,...sites);render();refresh();$('folder-status').textContent='Unable to save changes.';}}
    b.addEventListener('pointerdown',e=>{if(id!==null||e.button!==0)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;try{b.setPointerCapture(id);}catch{}timer=setTimeout(()=>{armed=true;row.classList.add('folder-drop-target');},450);});
    b.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const d=Math.hypot(e.clientX-x0,e.clientY-y0);if(!armed){if(d>12)finish(e,true);return;}if(d>9&&!drag){drag=true;ghost=b.firstElementChild.cloneNode(true);ghost.classList.add('folder-drag-ghost');document.body.append(ghost);row.classList.remove('folder-drop-target');}if(!drag)return;e.preventDefault();ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';clearMark();marked=target(e.clientX,e.clientY);marked?.classList.add('folder-drop-target');});
    b.addEventListener('pointerup',e=>finish(e,false));for(const type of ['pointercancel','lostpointercapture'])b.addEventListener(type,e=>finish(e,true));b.addEventListener('contextmenu',e=>e.preventDefault());
  }
- function refresh(){const f=current();if(!f||f.type!=='folder'){overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-group-wrap').hidden=preferences.layoutStyle!=='grouped';fillGroupSelect($('folder-group'),f);$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').disabled=f.items.length>0;const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>{if(!b.dataset.suppress)location.assign(item.url);};bindFolderDrag(b,row,j);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{const dest=sites.findIndex((x,k)=>!x&&(preferences.layoutStyle==='grouped'||k<preferences.gridColumns*preferences.gridRows));if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}const moved=f.items.splice(j,1)[0];if(preferences.layoutStyle==='grouped'&&!moved.groupId)Object.assign(moved,NTPureGroups.id(f));sites[dest]=moved;commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
+ function refresh(){const f=current();if(!f||f.type!=='folder'){overlay.hidden=true;return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-group-wrap').hidden=preferences.layoutStyle!=='grouped';fillGroupSelect($('folder-group'),f);$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').textContent=f.items.length?'Dissolve folder':'Remove empty folder';const list=$('folder-items');list.replaceChildren();f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>{if(!b.dataset.suppress)location.assign(item.url);};bindFolderDrag(b,row,j);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{if(f.items.length===1){dissolveFolder();return;}const dest=freeSlots()[0]??-1;if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}sites[dest]=inFolderGroup(f.items.splice(j,1)[0],f);collapseFolder(f);commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);collapseFolder(f);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
  window.openFolder=(i,edit)=>{index=i;managing=edit;overlay.hidden=false;$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
  $('folder-create-form').onsubmit=e=>{e.preventDefault();const i=editingIndex,name=$('new-folder-name').value.trim();if(i===null||sites[i])return;if(!name){$('folder-create-error').textContent='Enter a folder name.';return;}sites[i]={type:'folder',name,items:[],...NTPureGroups.id({groupId:preferences.layoutStyle==='grouped'?pendingGroup:null})};if(commit()){closeModal();window.openFolder(i,false);}else $('folder-create-error').textContent='Unable to save folder.';};
  $('folder-close').onclick=()=>overlay.hidden=true;overlay.onclick=e=>{if(e.target===overlay)overlay.hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.hidden=true;});$('folder-edit').onclick=()=>{managing=true;refresh();};
@@ -1008,5 +1069,5 @@ function initFolders(){
  $('folder-rename').onclick=()=>{const name=$('folder-name').value.trim();if(name){current().name=name;commit();refresh();}};
  $('folder-move').onclick=()=>{const k=Number($('folder-pick').value),x=sites[k];if(!x||x.type==='folder'||current().items.length>=24)return;current().items.push(x);sites[k]=null;commit();refresh();};
  $('folder-add').onclick=()=>{try{const name=$('folder-new-name').value.trim();if(!name)throw Error();const url=normaliseUrl($('folder-new-url').value);if(current().items.length>=24)return;current().items.push({name,url});commit();$('folder-new-name').value='';$('folder-new-url').value='';refresh();}catch{$('folder-status').textContent='Enter a name and valid website URL.';}};
- $('folder-delete').onclick=()=>{if(current().items.length)return;sites[index]=null;commit();overlay.hidden=true;};
+ $('folder-delete').onclick=dissolveFolder;
 }

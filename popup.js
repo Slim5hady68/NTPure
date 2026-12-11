@@ -63,8 +63,12 @@ function readSites() {
   } catch {}
   return Array(TOTAL_SLOTS).fill(null);
 }
-function exportBackup() {
-  const backup = { app: "NTPure", backupVersion: 2, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", reduceVisualEffects: localStorage.getItem("ntpure-reduce-effects")==="true", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
+let backupBusy=false;
+async function exportBackup() {
+  if(backupBusy)return;backupBusy=true;
+  try {
+  const backup = { app: "NTPure", backupVersion: 3, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", reduceVisualEffects: localStorage.getItem("ntpure-reduce-effects")==="true", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
+  backup.themes = await NTPureThemes.all();
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -73,11 +77,12 @@ function exportBackup() {
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   setStatus("Backup exported. Keep it somewhere safe.");
+  } catch(err){setStatus(err.message || "Unable to export backup.",true);} finally{backupBusy=false;}
 }
 document.getElementById("export-backup").addEventListener("click", exportBackup);
 document.getElementById("choose-backup").addEventListener("click", () => { backupInput.value = ""; backupInput.click(); });
 function validateBackup(data) {
-  if (!data || !["NTPure", "NTP-Am"].includes(data.app) || ![1,2].includes(data.backupVersion) || !Array.isArray(data.shortcuts) || ![8, 10, 12, 18, 90].includes(data.shortcuts.length)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
+  if (!data || !["NTPure", "NTP-Am"].includes(data.app) || ![1,2,3].includes(data.backupVersion) || !Array.isArray(data.shortcuts) || ![8, 10, 12, 18, 90].includes(data.shortcuts.length)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
   const validateSite = (site, allowFolder=true) => {
     if (site === null) return null;
     if(allowFolder && site?.type === "folder" && typeof site.name === "string" && Array.isArray(site.items) && site.items.length<=24 && site.items.every(x=>x && x.type!=="folder")) return {type:"folder",name:site.name.slice(0,30),...NTPureGroups.id(site),items:site.items.map(x=>validateSite(x,false))};
@@ -99,27 +104,48 @@ function validateBackup(data) {
   const shortcuts=data.shortcuts.map(x=>validateSite(x));
   while (shortcuts.length < TOTAL_SLOTS) shortcuts.push(null);
   const preferences = normalizeNtpPreferences(data.preferences);
-  let wallpaper=null;
-  if (data.wallpaper != null) {
-    const w=data.wallpaper;
+  function validateWallpaper(w) {
+    if(w==null)return null;
     if (typeof w !== 'object' || typeof w.image !== 'string' || w.image.length>4300000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(w.image) || !Number.isFinite(Number(w.darkness)) || Number(w.darkness)<0 || Number(w.darkness)>90) throw new Error('Invalid wallpaper in backup.');
-    wallpaper={image:w.image,darkness:Number(w.darkness)};
+    return {image:w.image,darkness:Number(w.darkness)};
   }
-  return { shortcuts, preferences, wallpaper };
+  const wallpaper=validateWallpaper(data.wallpaper);
+  let themes;
+  if(data.backupVersion===3){
+    if(!Array.isArray(data.themes))throw Error("Invalid themes in backup.");
+    const names=new Set();
+    themes=data.themes.map(t=>{
+      if(!t || typeof t.name!=="string" || !t.name.trim() || t.name.length>40 || names.has(t.name) || !t.prefs || typeof t.prefs!=="object" || Array.isArray(t.prefs))throw Error("Invalid saved theme in backup.");
+      names.add(t.name);
+      const prefs=normalizeNtpPreferences(t.prefs);
+      const w=validateWallpaper(t.wallpaper===null?null:JSON.parse(t.wallpaper));
+      return {name:t.name,prefs:Object.fromEntries(NTPureThemes.keys.map(k=>[k,prefs[k]])),wallpaper:w?JSON.stringify(w):null};
+    });
+  }
+  return { shortcuts, preferences, wallpaper, themes };
 }
 backupInput.addEventListener("change", async () => {
   const file = backupInput.files && backupInput.files[0];
-  if (!file) return;
+  if (!file || backupBusy) return;
+  backupBusy=true;
   try {
     const data = JSON.parse(await file.text());
     const restored = validateBackup(data);
-    if (!window.confirm("Restore this NTPure backup? Your current shortcuts, preferences and wallpaper will be replaced.")) { setStatus("Restore cancelled."); return; }
+    if (!window.confirm("Restore this NTPure backup? Your current shortcuts, preferences and wallpaper will be replaced." + (restored.themes!==undefined ? " Your saved themes will also be replaced." : " Existing saved themes will be kept."))) { setStatus("Restore cancelled."); return; }
     const changes = [[STORAGE_KEY, JSON.stringify(restored.shortcuts)],
       [SETTINGS_KEY, JSON.stringify(restored.preferences)],
       [WALLPAPER_KEY, restored.wallpaper ? JSON.stringify(restored.wallpaper) : null]];
     if (["light","dark"].includes(data.menuTheme)) changes.push(["ntpure-menu-theme", data.menuTheme]);
     if (typeof data.reduceVisualEffects === "boolean") changes.push(["ntpure-reduce-effects", String(data.reduceVisualEffects)]);
+    const previous=changes.map(([key])=>[key,localStorage.getItem(key)]);
     commitNtpStorage(localStorage, changes);
+    if(restored.themes!==undefined){
+      try{await NTPureThemes.replace(restored.themes);}catch(err){
+        try{commitNtpStorage(localStorage,previous);}catch{throw Error("Theme restore failed and settings rollback could not be completed.");}
+        throw Error("Theme restore failed. Previous configuration restored.");
+      }
+      try{await NTPureThemes.refresh();}catch{}
+    }
     window.dispatchEvent(new Event("ntpure-menu-theme-restored"));
     showClock.checked = restored.preferences.showClock;
     updateColumnButtons(restored.preferences.gridColumns);
@@ -129,7 +155,7 @@ backupInput.addEventListener("change", async () => {
     labelsToggle.checked = restored.preferences.showLabels;
     iconStyleSelect.value = restored.preferences.iconStyle;
     syncGlass(); syncAdvanced(); syncGroups(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); setStatus("Backup restored successfully.");
-  } catch (err) { setStatus(err.message || "Could not read that backup file.", true); }
+  } catch (err) { setStatus(err.message || "Could not read that backup file.", true); } finally {backupBusy=false;}
 });
 
 // Switch the parent New Tab Page into shortcut editing mode.

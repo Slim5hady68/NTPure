@@ -30,7 +30,7 @@
    }
    if(!document.getElementById('reduce-visual-effects')){
     const row=document.createElement('div');row.className='setting-row reduce-effects-row';
-    row.innerHTML='<div><strong>Reduce visual effects</strong><small>Solid menus and simpler effects</small></div><label class="switch"><input id="reduce-visual-effects" type="checkbox" aria-label="Reduce visual effects"><span></span></label>';
+    row.innerHTML='<div><strong>Reduce visual effects</strong><small>Solid backdrops, flat controls and reduced motion</small></div><label class="switch"><input id="reduce-visual-effects" type="checkbox" aria-label="Reduce visual effects"><span></span></label>';
     controls.append(row);
     row.querySelector('input').addEventListener('change',event=>{try{localStorage.setItem(effectsKey,String(event.target.checked));}catch{}apply();});
    }

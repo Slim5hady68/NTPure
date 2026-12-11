@@ -4,11 +4,16 @@
   const panel = document.getElementById('settings-sheet');
   const backdrop = document.getElementById('sheet-backdrop');
   const closeButton = document.getElementById('close-settings');
+  const frame = document.getElementById('settings-frame');
   let open = false;
   function setOpen(value) {
     if (open === value) return;
     open = value;
     if (value) {
+      if (frame.dataset.src) {
+        frame.src = frame.dataset.src;
+        delete frame.dataset.src;
+      }
       backdrop.hidden = false;
       panel.inert = false;
       panel.setAttribute('aria-hidden','false');
