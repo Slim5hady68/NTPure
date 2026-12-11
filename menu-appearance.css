@@ -131,3 +131,9 @@ html[data-ntpure-reduce-effects=true] .wall-adjust-tools{background:var(--aux-pa
 html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.grid-layout-details summary,.dropdown-shell){background:var(--reduced-field)!important}
 html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.ntpure-quick-menu,.ntpure-recall-sheet,.wall-adjust-tools,#icon-source-menu){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,.wall-adjust-tools,.ntpure-quick-menu,.ntpure-recall-sheet,#icon-source-menu) :is(button,input,select){box-shadow:none!important;transition:none!important;animation:none!important}
+
+/* Keep static control accents consistent in both effects modes. */
+html[data-ntpure-settings]{--control-accent:#729aff;--control-switch:#345eaa}
+html[data-ntpure-settings][data-ntpure-menu-theme=light]{--control-accent:var(--menu-accent);--control-switch:var(--menu-accent)}
+html[data-ntpure-settings] input[type=range]{accent-color:var(--control-accent)}
+html[data-ntpure-settings] .switch input:checked+span{background:var(--control-switch)}
